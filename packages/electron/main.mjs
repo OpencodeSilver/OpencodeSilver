@@ -5322,9 +5322,10 @@ const trayIconAssets = () => {
   const dir = path.join(resourceRoot(), 'icons', 'tray');
   const statusDir = path.join(dir, 'status');
   if (process.platform === 'win32' || process.platform === 'linux') {
+    const preferredWinTray = path.join(resourceRoot(), 'icons', 'app-icon.png');
     const iconPath = process.platform === 'linux'
       ? (getWindowIconPath() || path.join(resourceRoot(), 'icons', 'icon.png'))
-      : (getWindowIconPath() || path.join(resourceRoot(), 'icons', 'icon.ico'));
+      : (fs.existsSync(preferredWinTray) ? preferredWinTray : (getWindowIconPath() || path.join(resourceRoot(), 'icons', 'icon.ico')));
     return {
       idleIconPath: iconPath,
       unseenIconPath: iconPath,

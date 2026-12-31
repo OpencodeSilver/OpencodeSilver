@@ -265,10 +265,16 @@ export const applyWindowIcon = (browserWindow) => {
     const icoPath = getWindowIconPath();
     if (icoPath) {
       try {
+        // Windows Explorer requires relaunchCommand alongside appIconPath
+        // (PKEY_AppUserModel_RelaunchIconResource) for taskbar icon resolution.
+        const relaunchCommand = app.isPackaged
+          ? `"${process.execPath}"`
+          : `"${process.execPath}" "${path.join(__dirname, 'entry.mjs')}"`;
         browserWindow.setAppDetails({
           appId: APP_USER_MODEL_ID,
           appIconPath: icoPath,
           appIconIndex: 0,
+          relaunchCommand,
           relaunchDisplayName: 'OpencodeSilver',
         });
       } catch {

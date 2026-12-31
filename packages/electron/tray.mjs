@@ -1,4 +1,4 @@
-ل// Native tray/menu bar controller.
+// Native tray/menu bar controller.
 //
 // Surfaces a glanceable, always-visible view of OpencodeSilver's live state:
 //  1. an aggregate activity indicator (idle / busy / error+retry) in the icon
