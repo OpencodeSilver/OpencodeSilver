@@ -311,19 +311,37 @@ export const createTrayController = ({ idleIconPath, unseenIconPath, breathIconP
   };
 
   // Lightweight signature of the menu-affecting content — skips nativeImage
-  // and click handlers that can't be serialized. Cheaper than buildMenu itself.
-  const menuKey = (snapshot) => {
-    const sessions = Array.isArray(snapshot.sessions) ? snapshot.sessions : [];
-    const approvals = Array.isArray(snapshot.approvals) ? snapshot.approvals : [];
-    const usage = snapshot.usage && typeof snapshot.usage === 'object' ? snapshot.usage : {};
-    const groups = Array.isArray(usage.groups) ? usage.groups : [];
-    return JSON.stringify({
-      h: typeof snapshot.instanceName === 'string' ? snapshot.instanceName : '',
-      s: sessions.map((s) => `${s.id}|${s.title}|${s.status}|${s.unseen}|${s.hasError}|${s.subtitle}|${s.directory}`),
-      a: approvals.map((a) => `${a.id}|${a.kind}|${a.sessionId}|${a.sessionTitle}|${a.label}|${a.directory}`),
-      u: usage.mode || '',
-      g: groups.map((g) => `${g.provider}|${g.status}|${(Array.isArray(g.rows) ? g.rows : []).map((r) => `${r.label}|${r.value}`).join(',')}`),
-    });
+  // and click handlers that can't be serialized. Built directly without
+  // intermediate arrays or JSON.stringify to avoid GC churn on frequent updates.
+  const menuKey = (snapshot, sessions, approvals) => {
+    let key = typeof snapshot.instanceName === 'string' ? snapshot.instanceName : '';
+    key += '\x1e';
+    for (let i = 0; i < sessions.length; i += 1) {
+      const s = sessions[i];
+      key += `${s.id}|${s.title}|${s.status}|${s.unseen}|${s.hasError}|${s.subtitle}|${s.directory}\x1f`;
+    }
+    key += '\x1e';
+    for (let i = 0; i < approvals.length; i += 1) {
+      const a = approvals[i];
+      key += `${a.id}|${a.kind}|${a.sessionId}|${a.sessionTitle}|${a.label}|${a.directory}\x1f`;
+    }
+    const usage = snapshot.usage && typeof snapshot.usage === 'object' ? snapshot.usage : null;
+    key += `\x1e${usage?.mode || ''}\x1e`;
+    const groups = usage && Array.isArray(usage.groups) ? usage.groups : null;
+    if (groups) {
+      for (let i = 0; i < groups.length; i += 1) {
+        const g = groups[i];
+        key += `${g.provider}|${g.status}|`;
+        if (Array.isArray(g.rows)) {
+          for (let j = 0; j < g.rows.length; j += 1) {
+            const r = g.rows[j];
+            key += `${r.label}|${r.value},`;
+          }
+        }
+        key += '\x1f';
+      }
+    }
+    return key;
   };
 
   const update = (rawSnapshot) => {
@@ -331,11 +349,20 @@ export const createTrayController = ({ idleIconPath, unseenIconPath, breathIconP
     const sessions = Array.isArray(snapshot.sessions) ? snapshot.sessions : [];
     const approvals = Array.isArray(snapshot.approvals) ? snapshot.approvals : [];
 
+    let busy = 0;
+    let error = 0;
+    let unseen = 0;
+    for (let i = 0; i < sessions.length; i += 1) {
+      const s = sessions[i];
+      if (s.status === 'busy' || s.status === 'retry') busy += 1;
+      if (s.hasError) error += 1;
+      if (Number.isFinite(s.unseen)) unseen += s.unseen;
+    }
     const counts = {
-      busy: sessions.filter((s) => s.status === 'busy' || s.status === 'retry').length,
-      error: sessions.filter((s) => s.hasError).length,
+      busy,
+      error,
       approvals: approvals.length,
-      unseen: sessions.reduce((sum, s) => sum + (Number.isFinite(s.unseen) ? s.unseen : 0), 0),
+      unseen,
     };
 
     const widget = ensureTray();
@@ -350,7 +377,7 @@ export const createTrayController = ({ idleIconPath, unseenIconPath, breathIconP
       widget.setToolTip(tooltip);
       lastTooltip = tooltip;
     }
-    const key = menuKey(snapshot);
+    const key = menuKey(snapshot, sessions, approvals);
     if (key !== lastMenuKey) {
       widget.setContextMenu(buildMenu(snapshot));
       lastMenuKey = key;

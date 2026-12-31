@@ -37,6 +37,17 @@ export function estimateTokenCount(text: string): number {
 }
 
 /**
+ * O(1), zero-allocation token estimate from a precomputed character count.
+ * Matches `estimateTokenCount` for ASCII/code text without allocating a dummy string.
+ */
+export function estimateTokenCountFromLength(totalChars: number, nonAsciiChars = 0): number {
+  if (totalChars <= 0) return 0;
+  const nonAsciiRatio = nonAsciiChars > 0 ? nonAsciiChars / totalChars : 0;
+  const charsPerToken = nonAsciiRatio > 0.3 ? 2.2 : 3.8;
+  return Math.max(1, Math.ceil(totalChars / charsPerToken));
+}
+
+/**
  * Formats token count cleanly (e.g. 1.2k, 45k, 120k).
  */
 export function formatTokenDisplay(tokens: number): string {

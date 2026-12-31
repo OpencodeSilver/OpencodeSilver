@@ -532,21 +532,70 @@ export const createSettingsRuntime = (deps) => {
     }
   };
 
-  const readInstanceSettingsFromDisk = async () => {
+  let cachedInstanceFile = null;
+  let cachedPreferencesFile = null;
+  let cachedMigratedBase = null;
+  let inFlightInstanceRead = null;
+  let inFlightPreferencesRead = null;
+  const inFlightMigratedReads = new Map();
+
+  const invalidateSettingsReadCaches = () => {
+    cachedInstanceFile = null;
+    cachedPreferencesFile = null;
+    cachedMigratedBase = null;
+  };
+
+  const statSignature = async (filePath) => {
+    if (typeof fsPromises?.stat !== 'function') {
+      return null;
+    }
     try {
-      const raw = await fsPromises.readFile(SETTINGS_FILE_PATH, 'utf8');
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        return parsed;
-      }
-      return {};
+      const stats = await fsPromises.stat(filePath);
+      return `${stats.mtimeMs}:${stats.ctimeMs}:${stats.size}`;
     } catch (error) {
       if (error && typeof error === 'object' && error.code === 'ENOENT') {
-        return {};
+        return 'ENOENT';
       }
-      console.warn('Failed to read settings file:', error);
-      return {};
+      return null;
     }
+  };
+
+  const readInstanceSettingsFromDisk = async () => {
+    if (!inFlightInstanceRead) {
+      inFlightInstanceRead = (async () => {
+        try {
+          const sig = await statSignature(SETTINGS_FILE_PATH);
+          if (sig === 'ENOENT') {
+            cachedInstanceFile = null;
+            return {};
+          }
+          if (sig && cachedInstanceFile && cachedInstanceFile.sig === sig) {
+            return cachedInstanceFile.value;
+          }
+          const raw = await fsPromises.readFile(SETTINGS_FILE_PATH, 'utf8');
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (sig) {
+              cachedInstanceFile = { sig, value: parsed };
+            }
+            return parsed;
+          }
+          cachedInstanceFile = null;
+          return {};
+        } catch (error) {
+          cachedInstanceFile = null;
+          if (error && typeof error === 'object' && error.code === 'ENOENT') {
+            return {};
+          }
+          console.warn('Failed to read settings file:', error);
+          return {};
+        }
+      })().finally(() => {
+        inFlightInstanceRead = null;
+      });
+    }
+    const result = await inFlightInstanceRead;
+    return structuredClone(result);
   };
 
   /**
@@ -555,29 +604,53 @@ export const createSettingsRuntime = (deps) => {
    * "missing" may be seeded; "failed" must leave the file alone.
    */
   const readPreferenceFields = async () => {
-    let raw;
-    try {
-      raw = await fsPromises.readFile(PREFERENCES_FILE_PATH, 'utf8');
-    } catch (error) {
-      if (error && typeof error === 'object' && error.code === 'ENOENT') {
-        return { status: 'missing' };
-      }
-      if (!preferencesFailureLogged) {
-        preferencesFailureLogged = true;
-        console.warn('Failed to read preferences file:', error);
-      }
-      return { status: 'failed' };
+    if (!inFlightPreferencesRead) {
+      inFlightPreferencesRead = (async () => {
+        const sig = await statSignature(PREFERENCES_FILE_PATH);
+        if (sig === 'ENOENT') {
+          cachedPreferencesFile = null;
+          return { status: 'missing' };
+        }
+        if (sig && cachedPreferencesFile && cachedPreferencesFile.sig === sig) {
+          preferencesFailureLogged = false;
+          return { status: 'ok', fields: cachedPreferencesFile.fields };
+        }
+        let raw;
+        try {
+          raw = await fsPromises.readFile(PREFERENCES_FILE_PATH, 'utf8');
+        } catch (error) {
+          cachedPreferencesFile = null;
+          if (error && typeof error === 'object' && error.code === 'ENOENT') {
+            return { status: 'missing' };
+          }
+          if (!preferencesFailureLogged) {
+            preferencesFailureLogged = true;
+            console.warn('Failed to read preferences file:', error);
+          }
+          return { status: 'failed' };
+        }
+        const parsed = parsePreferencesDocument(raw);
+        if (!parsed.ok) {
+          cachedPreferencesFile = null;
+          if (!preferencesFailureLogged) {
+            preferencesFailureLogged = true;
+            console.warn(`Preferences file is unreadable (${parsed.reason}); profile writes are paused until it is fixed or removed.`);
+          }
+          return { status: 'failed' };
+        }
+        preferencesFailureLogged = false;
+        if (sig) {
+          cachedPreferencesFile = { sig, fields: parsed.fields };
+        }
+        return { status: 'ok', fields: parsed.fields };
+      })().finally(() => {
+        inFlightPreferencesRead = null;
+      });
     }
-    const parsed = parsePreferencesDocument(raw);
-    if (!parsed.ok) {
-      if (!preferencesFailureLogged) {
-        preferencesFailureLogged = true;
-        console.warn(`Preferences file is unreadable (${parsed.reason}); profile writes are paused until it is fixed or removed.`);
-      }
-      return { status: 'failed' };
-    }
-    preferencesFailureLogged = false;
-    return { status: 'ok', fields: parsed.fields };
+    const result = await inFlightPreferencesRead;
+    return result.status === 'ok'
+      ? { status: 'ok', fields: structuredClone(result.fields) }
+      : result;
   };
 
   const writePreferencesToDisk = async (fields) => {
@@ -699,6 +772,7 @@ export const createSettingsRuntime = (deps) => {
     // read-modify-write wipe the file.
     const tmp = `${filePath}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     try {
+      invalidateSettingsReadCaches();
       await fsPromises.writeFile(tmp, text, { encoding: 'utf8', mode: 0o600 });
       if (process.platform !== 'win32') await fsPromises.chmod(tmp, 0o600);
       await replaceFile(tmp, filePath);
@@ -707,6 +781,8 @@ export const createSettingsRuntime = (deps) => {
       await fsPromises.rm(tmp, { force: true }).catch(() => {});
       console.warn(`Failed to write ${path.basename(filePath)}:`, error);
       throw error;
+    } finally {
+      invalidateSettingsReadCaches();
     }
   };
 
@@ -1168,25 +1244,59 @@ export const createSettingsRuntime = (deps) => {
   let hasCleanedOrphanedTempFiles = false;
 
   const readSettingsFromDiskMigrated = async ({ surface = null } = {}) => {
-    if (!hasCleanedOrphanedTempFiles) {
-      hasCleanedOrphanedTempFiles = true;
-      await cleanupOrphanedSettingsTempFiles(path.dirname(SETTINGS_FILE_PATH));
+    const normalizedSurface = normalizeSettingsSurface(surface);
+    const surfaceKey = normalizedSurface || '';
+    let pending = inFlightMigratedReads.get(surfaceKey);
+    if (!pending) {
+      pending = (async () => {
+        if (!hasCleanedOrphanedTempFiles) {
+          hasCleanedOrphanedTempFiles = true;
+          await cleanupOrphanedSettingsTempFiles(path.dirname(SETTINGS_FILE_PATH));
+        }
+        const [instanceSig, prefsSig] = await Promise.all([
+          statSignature(SETTINGS_FILE_PATH),
+          statSignature(PREFERENCES_FILE_PATH),
+        ]);
+        const combinedSig = instanceSig && prefsSig && prefsSig !== 'ENOENT'
+          ? `${instanceSig}|${prefsSig}`
+          : null;
+        if (combinedSig && cachedMigratedBase && cachedMigratedBase.sig === combinedSig) {
+          return normalizedSurface ? readSettingsFromDisk({ surface: normalizedSurface }) : cachedMigratedBase.value;
+        }
+        const current = await readSettingsFromDisk();
+        const migration1 = await migrateSettingsFromLegacyLastDirectory(current);
+        const migration2 = await migrateSettingsFromLegacyThemePreferences(migration1.settings);
+        const migration3 = await migrateSettingsFromLegacyCollapsedProjects(migration2.settings);
+        const migration4 = await migrateSettingsNotificationDefaults(migration3.settings);
+        const migration5 = await migrateSettingsFromLegacyNamedTunnelKeys(migration4.settings);
+        const migration6 = normalizeSettingsPaths(migration5.settings);
+        const migration7 = await migrateSettingsToDeterministicProjectIds(migration6.settings);
+        const migration8 = migrateSettingsRemoveApprovedDirectories(migration7.settings);
+        const migrated = migration1.changed || migration2.changed || migration3.changed || migration4.changed || migration5.changed || migration6.changed || migration7.changed || migration8.changed;
+        if (migrated) {
+          await writeSettingsToDisk(migration8.settings);
+        }
+        const [postInstanceSig, postPrefsSig] = migrated
+          ? await Promise.all([statSignature(SETTINGS_FILE_PATH), statSignature(PREFERENCES_FILE_PATH)])
+          : [instanceSig, prefsSig];
+        const postCombinedSig = postInstanceSig && postPrefsSig && postPrefsSig !== 'ENOENT'
+          ? `${postInstanceSig}|${postPrefsSig}`
+          : null;
+        if (postCombinedSig) {
+          cachedMigratedBase = { sig: postCombinedSig, value: migration8.settings };
+        }
+        // Migrations run on the base view; a surface asks for its own resolution
+        // of the per-surface keys on top of the migrated files.
+        return normalizedSurface ? readSettingsFromDisk({ surface: normalizedSurface }) : migration8.settings;
+      })().finally(() => {
+        if (inFlightMigratedReads.get(surfaceKey) === pending) {
+          inFlightMigratedReads.delete(surfaceKey);
+        }
+      });
+      inFlightMigratedReads.set(surfaceKey, pending);
     }
-    const current = await readSettingsFromDisk();
-    const migration1 = await migrateSettingsFromLegacyLastDirectory(current);
-    const migration2 = await migrateSettingsFromLegacyThemePreferences(migration1.settings);
-    const migration3 = await migrateSettingsFromLegacyCollapsedProjects(migration2.settings);
-    const migration4 = await migrateSettingsNotificationDefaults(migration3.settings);
-    const migration5 = await migrateSettingsFromLegacyNamedTunnelKeys(migration4.settings);
-    const migration6 = normalizeSettingsPaths(migration5.settings);
-    const migration7 = await migrateSettingsToDeterministicProjectIds(migration6.settings);
-    const migration8 = migrateSettingsRemoveApprovedDirectories(migration7.settings);
-    if (migration1.changed || migration2.changed || migration3.changed || migration4.changed || migration5.changed || migration6.changed || migration7.changed || migration8.changed) {
-      await writeSettingsToDisk(migration8.settings);
-    }
-    // Migrations run on the base view; a surface asks for its own resolution
-    // of the per-surface keys on top of the migrated files.
-    return normalizeSettingsSurface(surface) ? readSettingsFromDisk({ surface }) : migration8.settings;
+    const result = await pending;
+    return structuredClone(result);
   };
 
   const persistSettings = async (changes, { surface = null } = {}) => {

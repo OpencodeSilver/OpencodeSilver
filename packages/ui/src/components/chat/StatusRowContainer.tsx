@@ -5,7 +5,7 @@ import { useConfigStore } from '@/stores/useConfigStore';
 import { getProviderModelDisplayName } from '@/lib/modelDisplay';
 import { useSessionMessageRecords } from '@/sync/sync-context';
 import { useChatSessionSelection } from './chatColumnSession';
-import { estimateTokenCount } from '@/lib/tokens/contextTokenEstimator';
+import { estimateTokenCountFromLength } from '@/lib/tokens/contextTokenEstimator';
 import { playTaskCompletionChime } from '@/lib/sound/taskChime';
 import { StatusRow } from './StatusRow';
 import { extractLiveTrajectory } from './AntigravityLiveTrajectoryDrawer';
@@ -56,7 +56,7 @@ export const StatusRowContainer: React.FC<{ variant?: 'floating' | 'inline' | 'c
                 }
             }
         }
-        const tokens = estimateTokenCount(totalChars > 0 ? 'x'.repeat(totalChars) : '');
+        const tokens = estimateTokenCountFromLength(totalChars);
         const traj = extractLiveTrajectory(records as any, t);
         return { estimatedTokens: tokens, trajectory: traj };
     }, [records, t]);

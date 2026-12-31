@@ -25,21 +25,27 @@ const readPartMetadataRef = (part: Part | undefined): unknown => {
   return (part as { metadata?: unknown } | undefined)?.metadata;
 };
 
-const readPartTime = (part: Part | undefined) => {
-  const time = (part as { time?: { start?: unknown; end?: unknown } } | undefined)?.time;
-  return {
-    start: typeof time?.start === 'number' ? time.start : null,
-    end: typeof time?.end === 'number' ? time.end : null,
-  };
+const arePartTimesEqual = (left: Part | undefined, right: Part | undefined): boolean => {
+  const leftTime = (left as { time?: { start?: unknown; end?: unknown } } | undefined)?.time;
+  const rightTime = (right as { time?: { start?: unknown; end?: unknown } } | undefined)?.time;
+  if (leftTime === rightTime) return true;
+  const leftStart = typeof leftTime?.start === 'number' ? leftTime.start : null;
+  const rightStart = typeof rightTime?.start === 'number' ? rightTime.start : null;
+  if (leftStart !== rightStart) return false;
+  const leftEnd = typeof leftTime?.end === 'number' ? leftTime.end : null;
+  const rightEnd = typeof rightTime?.end === 'number' ? rightTime.end : null;
+  return leftEnd === rightEnd;
 };
 
 const readPartText = (part: Part | undefined): string => {
   const candidate = part as { text?: unknown; content?: unknown; value?: unknown } | undefined;
   if (!candidate) return '';
-  const text = typeof candidate.text === 'string' ? candidate.text : '';
+  let best = typeof candidate.text === 'string' ? candidate.text : '';
   const content = typeof candidate.content === 'string' ? candidate.content : '';
+  if (content.length > best.length) best = content;
   const value = typeof candidate.value === 'string' ? candidate.value : '';
-  return [text, content, value].reduce((best, next) => (next.length > best.length ? next : best), '');
+  if (value.length > best.length) best = value;
+  return best;
 };
 
 export const areRenderRelevantPartsEqual = (left: Part[], right: Part[]): boolean => {
@@ -49,6 +55,9 @@ export const areRenderRelevantPartsEqual = (left: Part[], right: Part[]): boolea
   for (let index = 0; index < left.length; index += 1) {
     const leftPart = left[index];
     const rightPart = right[index];
+    if (leftPart === rightPart) {
+      continue;
+    }
 
     if (leftPart.type !== rightPart.type) {
       return false;
@@ -70,9 +79,7 @@ export const areRenderRelevantPartsEqual = (left: Part[], right: Part[]): boolea
       if (readToolStatus(leftPart) !== readToolStatus(rightPart)) {
         return false;
       }
-      const leftTime = readPartTime(leftPart);
-      const rightTime = readPartTime(rightPart);
-      if (leftTime.start !== rightTime.start || leftTime.end !== rightTime.end) {
+      if (!arePartTimesEqual(leftPart, rightPart)) {
         return false;
       }
       const leftTool = (leftPart as { tool?: unknown }).tool;
@@ -90,9 +97,7 @@ export const areRenderRelevantPartsEqual = (left: Part[], right: Part[]): boolea
       continue;
     }
 
-    const leftTime = readPartTime(leftPart);
-    const rightTime = readPartTime(rightPart);
-    if (leftTime.start !== rightTime.start || leftTime.end !== rightTime.end) {
+    if (!arePartTimesEqual(leftPart, rightPart)) {
       return false;
     }
 

@@ -108,10 +108,33 @@ export const settingsFilePath = () => {
   return path.join(os.homedir(), '.config', 'opencodesilver', 'settings.json');
 };
 
+const JSON_FILE_CACHE_MAX_ENTRIES = 16;
+const jsonFileCache = new Map();
+
+export const invalidateSettingsCache = (filePath) => {
+  if (typeof filePath === 'string' && filePath) {
+    jsonFileCache.delete(filePath);
+    return;
+  }
+  jsonFileCache.clear();
+};
+
 const readJsonFile = (filePath) => {
   try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    const stat = fs.statSync(filePath);
+    const cached = jsonFileCache.get(filePath);
+    if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+      return cached.value;
+    }
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (jsonFileCache.size >= JSON_FILE_CACHE_MAX_ENTRIES && !jsonFileCache.has(filePath)) {
+      const oldestKey = jsonFileCache.keys().next().value;
+      if (oldestKey !== undefined) jsonFileCache.delete(oldestKey);
+    }
+    jsonFileCache.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, value: parsed });
+    return parsed;
   } catch (error) {
+    jsonFileCache.delete(filePath);
     if (error && error.code === 'ENOENT') return {};
     // Parse errors can happen if a concurrent writer just truncated the file
     // and hasn't finished writing yet. Log loudly so we notice, then return
@@ -123,7 +146,7 @@ const readJsonFile = (filePath) => {
 
 export const readSettingsRoot = () => {
   const root = readJsonFile(settingsFilePath());
-  return root && typeof root === 'object' && !Array.isArray(root) ? root : {};
+  return root && typeof root === 'object' && !Array.isArray(root) ? structuredClone(root) : {};
 };
 
 // The user's profile (theme mode among it) lives in preferences.json beside
@@ -163,8 +186,12 @@ export const readThemeSource = (settingsRoot = readSettingsRoot()) => {
   return 'system';
 };
 
+let cachedWindowIconPathResolved = false;
+let cachedWindowIconPath = undefined;
+
 export const getWindowIconPath = () => {
   if (process.platform !== 'win32' && process.platform !== 'linux') return undefined;
+  if (cachedWindowIconPathResolved) return cachedWindowIconPath;
   const candidates = process.platform === 'linux'
     ? ['icon.png', 'app-icon.png']
     : ['icon.ico', 'icon.png', 'app-icon.png'];
@@ -173,16 +200,28 @@ export const getWindowIconPath = () => {
     : path.join(process.resourcesPath, 'icons');
   for (const iconFileName of candidates) {
     const iconPath = path.join(baseDir, iconFileName);
-    if (fs.existsSync(iconPath)) return iconPath;
+    if (fs.existsSync(iconPath)) {
+      cachedWindowIconPath = iconPath;
+      cachedWindowIconPathResolved = true;
+      return cachedWindowIconPath;
+    }
   }
+  cachedWindowIconPath = undefined;
+  cachedWindowIconPathResolved = true;
   return undefined;
 };
 
+let cachedWindowIconResolved = false;
+let cachedWindowIcon = undefined;
+
 export const getWindowIcon = () => {
   if (process.platform !== 'win32' && process.platform !== 'linux') return undefined;
+  if (cachedWindowIconResolved) return cachedWindowIcon;
+  // Prefer crisp PNG (app-icon.png / icon.png) for Chromium NativeImage decoding
+  // so Windows HICON conversion produces a sharp, visible icon on both dark and light taskbars.
   const candidates = process.platform === 'linux'
     ? ['icon.png', 'app-icon.png']
-    : ['icon.ico', 'icon.png', 'app-icon.png'];
+    : ['app-icon.png', 'icon.png', 'icon.ico'];
   const baseDir = isDev
     ? path.join(__dirname, 'resources', 'icons')
     : path.join(process.resourcesPath, 'icons');
@@ -191,12 +230,18 @@ export const getWindowIcon = () => {
     if (!fs.existsSync(iconPath)) continue;
     try {
       const img = nativeImage.createFromPath(iconPath);
-      if (img && !img.isEmpty()) return img;
+      if (img && !img.isEmpty()) {
+        cachedWindowIcon = img;
+        cachedWindowIconResolved = true;
+        return cachedWindowIcon;
+      }
     } catch {
       // Try next candidate
     }
   }
-  return getWindowIconPath();
+  cachedWindowIcon = getWindowIconPath();
+  cachedWindowIconResolved = true;
+  return cachedWindowIcon;
 };
 
 export const applyWindowIcon = (browserWindow) => {
@@ -208,6 +253,21 @@ export const applyWindowIcon = (browserWindow) => {
       browserWindow.setIcon(icon);
     } catch {
       // Ignore platform icon errors
+    }
+  }
+  if (process.platform === 'win32' && typeof browserWindow.setAppDetails === 'function') {
+    const icoPath = getWindowIconPath();
+    if (icoPath) {
+      try {
+        browserWindow.setAppDetails({
+          appId: APP_USER_MODEL_ID,
+          appIconPath: icoPath,
+          appIconIndex: 0,
+          relaunchDisplayName: 'OpencodeSilver',
+        });
+      } catch {
+        // Ignore Windows shell property errors
+      }
     }
   }
 };
@@ -246,14 +306,18 @@ const clampWindowBoundsToVisibleWorkArea = (bounds) => {
   }
 };
 
+let cachedMacosMajorVersion = null;
+
 export const macosMajorVersion = () => {
   if (process.platform !== 'darwin') return 0;
+  if (cachedMacosMajorVersion !== null) return cachedMacosMajorVersion;
   const result = spawnSync('/usr/bin/sw_vers', ['-productVersion'], { encoding: 'utf8' });
   const raw = (result.stdout || '').trim();
   const [majorRaw, minorRaw] = raw.split('.');
   const major = Number.parseInt(majorRaw || '0', 10);
   const minor = Number.parseInt(minorRaw || '0', 10);
-  return major === 10 ? minor : major;
+  cachedMacosMajorVersion = major === 10 ? minor : major;
+  return cachedMacosMajorVersion;
 };
 
 const SPLASH_DEFAULTS = { bgLight: '#fdfcfa', fgLight: '#393a34', bgDark: '#120f0e', fgDark: '#c9c5ba' };
@@ -541,6 +605,7 @@ export const createEarlyWindow = () => {
   // Shown at once in the theme colour, so the first thing on screen appears
   // before the splash document has painted; the logo then fades in.
   browserWindow.show();
+  applyWindowIcon(browserWindow);
   browserWindow.focus();
   let markShown;
   const early = {

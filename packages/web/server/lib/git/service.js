@@ -48,6 +48,30 @@ const REMOTE_EXISTENCE_CACHE_TTL_MS = 30_000;
 const gitIndexMutationQueues = new Map();
 const remoteProvisioningQueues = new Map();
 
+// Coalesce concurrent identical read-only Git probes so bursty UI/poll requests
+// share a single `git` subprocess instead of spawning duplicates side by side.
+// Entries are deleted as soon as the promise settles (zero stale cache window).
+const inFlightIsGitRepo = new Map();
+const inFlightRepoRoot = new Map();
+const inFlightWorktrees = new Map();
+const inFlightBranches = new Map();
+const inFlightTrackingBranch = new Map();
+const inFlightRemotes = new Map();
+
+const coalesceInFlight = (map, key, factory) => {
+  const existing = map.get(key);
+  if (existing) {
+    return existing;
+  }
+  const promise = Promise.resolve().then(factory).finally(() => {
+    if (map.get(key) === promise) {
+      map.delete(key);
+    }
+  });
+  map.set(key, promise);
+  return promise;
+};
+
 const GIT_NULL_REF = '0'.repeat(40);
 const WORKTREE_INDEX_LOCK_RETRY_DELAY_MS = 250;
 const WORKTREE_INDEX_LOCK_STALE_DELAY_MS = 750;
@@ -427,8 +451,11 @@ const createRepositoryGitContext = async (directory, gitOptions = {}) => {
  * repository do not address different records.
  */
 export async function getRepositoryRoot(directory) {
-  const { repoRoot } = await createRepositoryGitContext(directory);
-  return repoRoot;
+  const key = normalizeDirectoryPath(directory) || String(directory ?? '');
+  return coalesceInFlight(inFlightRepoRoot, key, async () => {
+    const { repoRoot } = await createRepositoryGitContext(directory);
+    return repoRoot;
+  });
 }
 
 const resolveGitInternalPath = async (repoRoot, git, gitPath) => {
@@ -2310,21 +2337,30 @@ export async function isGitRepository(directory) {
     return false;
   }
 
-  const result = await runGitCommand(directoryPath, ['rev-parse', '--git-dir'], { timeoutMs: GIT_PROBE_TIMEOUT_MS });
-  if (!result.success) return false;
+  return coalesceInFlight(inFlightIsGitRepo, directoryPath, async () => {
+    // Run `--show-toplevel` first: for normal worktrees and non-repos this
+    // answers in a single `git` spawn instead of two. Only bare repos and
+    // `.git` directories (where `--show-toplevel` fails without "not a git
+    // repository") fall back to `--git-dir`.
+    const topLevel = await runGitCommand(directoryPath, ['rev-parse', '--show-toplevel'], { timeoutMs: GIT_PROBE_TIMEOUT_MS });
+    if (topLevel.success) {
+      const repoRoot = topLevel.stdout.trim();
+      const reason = unsupportedRepositoryRootReason(repoRoot);
+      if (!reason) return true;
+      if (!warnedUnsupportedRoots.has(repoRoot)) {
+        warnedUnsupportedRoots.add(repoRoot);
+        console.warn(`[git] Ignoring repository rooted at ${repoRoot} (${reason}): Git features are disabled for ${directoryPath}`);
+      }
+      return false;
+    }
 
-  // `--show-toplevel` has no answer inside a bare repository or a .git
-  // directory; those keep the previous answer rather than being rejected.
-  const topLevel = await runGitCommand(directoryPath, ['rev-parse', '--show-toplevel'], { timeoutMs: GIT_PROBE_TIMEOUT_MS });
-  if (!topLevel.success) return true;
-  const repoRoot = topLevel.stdout.trim();
-  const reason = unsupportedRepositoryRootReason(repoRoot);
-  if (!reason) return true;
-  if (!warnedUnsupportedRoots.has(repoRoot)) {
-    warnedUnsupportedRoots.add(repoRoot);
-    console.warn(`[git] Ignoring repository rooted at ${repoRoot} (${reason}): Git features are disabled for ${directoryPath}`);
-  }
-  return false;
+    if (isNotGitRepositoryError(topLevel)) {
+      return false;
+    }
+
+    const result = await runGitCommand(directoryPath, ['rev-parse', '--git-dir'], { timeoutMs: GIT_PROBE_TIMEOUT_MS });
+    return Boolean(result.success);
+  });
 }
 
 export async function getGlobalIdentity() {
@@ -2694,14 +2730,11 @@ export async function getTrackingBranch(directory) {
   if (!normalizedDirectory) {
     return null;
   }
-  const head = await runGitCommand(normalizedDirectory, ['symbolic-ref', '--quiet', 'HEAD']);
-  const headRef = head.success ? head.stdout.trim() : '';
-  if (!headRef.startsWith('refs/heads/')) {
-    return null;
-  }
-  const upstream = await runGitCommand(normalizedDirectory, ['for-each-ref', '--format=%(upstream:short)', headRef]);
-  const tracking = upstream.success ? upstream.stdout.trim() : '';
-  return tracking || null;
+  return coalesceInFlight(inFlightTrackingBranch, normalizedDirectory, async () => {
+    const upstream = await runGitCommand(normalizedDirectory, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}']);
+    const tracking = upstream.success ? upstream.stdout.trim() : '';
+    return tracking || null;
+  });
 }
 
 // Whether `sha` is reachable from the checked-out HEAD. An object git has never
@@ -4079,34 +4112,37 @@ export async function commit(directory, message, options = {}) {
  * worktree creation) must not wait on every remote's network round trip.
  */
 export async function getBranches(directory, { remote = 'live' } = {}) {
-  const { git } = await createRepositoryGitContext(directory);
+  const key = `${normalizeDirectoryPath(directory) || String(directory ?? '')}\0${remote}`;
+  return coalesceInFlight(inFlightBranches, key, async () => {
+    const { git } = await createRepositoryGitContext(directory);
 
-  try {
-    const result = await git.branch();
+    try {
+      const result = await git.branch();
 
-    const allBranches = result.all;
-    const remoteBranches = allBranches.filter(branch => branch.startsWith('remotes/'));
-    // Read-only ref discovery, not a transfer: it never writes refs and never
-    // takes the planned-operation path, so a branch pushed from elsewhere is
-    // listed and a ref deleted on the remote is pruned without a fetch first.
-    const activeRemoteBranches = remote === 'local'
-      ? remoteBranches
-      : await filterActiveRemoteBranches(git, directory, remoteBranches);
-    const defaultBranches = await getRemoteDefaultBranches(git);
+      const allBranches = result.all;
+      const remoteBranches = allBranches.filter(branch => branch.startsWith('remotes/'));
+      // Read-only ref discovery, not a transfer: it never writes refs and never
+      // takes the planned-operation path, so a branch pushed from elsewhere is
+      // listed and a ref deleted on the remote is pruned without a fetch first.
+      const activeRemoteBranches = remote === 'local'
+        ? remoteBranches
+        : await filterActiveRemoteBranches(git, directory, remoteBranches);
+      const defaultBranches = await getRemoteDefaultBranches(git);
 
-    return {
-      all: [
-        ...allBranches.filter(branch => !branch.startsWith('remotes/')),
-        ...activeRemoteBranches,
-      ],
-      current: result.current,
-      branches: result.branches,
-      defaultBranches,
-    };
-  } catch (error) {
-    console.error('Failed to get branches:', error);
-    throw error;
-  }
+      return {
+        all: [
+          ...allBranches.filter(branch => !branch.startsWith('remotes/')),
+          ...activeRemoteBranches,
+        ],
+        current: result.current,
+        branches: result.branches,
+        defaultBranches,
+      };
+    } catch (error) {
+      console.error('Failed to get branches:', error);
+      throw error;
+    }
+  });
 }
 
 /**
@@ -4437,33 +4473,35 @@ export async function getWorktrees(directory) {
   if (!directoryPath || !fs.existsSync(directoryPath)) {
     return [];
   }
-  try {
-    const directoryGit = await createGit(directoryPath);
-    const repoRoot = await resolveGitRepositoryRoot(directoryPath, directoryGit);
-    const result = await runGitCommandOrThrow(
-      repoRoot,
-      ['worktree', 'list', '--porcelain'],
-      'Failed to list git worktrees'
-    );
-    return parseWorktreePorcelain(result.stdout).map((entry) => ({
-      head: entry.head || '',
-      name: path.basename(entry.worktree || ''),
-      branch: entry.branch || '',
-      path: entry.worktree,
-      prunable: entry.prunable === true,
-    }));
-  } catch (error) {
-    // Worktrees are an optional feature. When the caller passes a directory
-    // that is not inside any git repository (for example, the managed
-    // OpenCode's working directory or an unconfigured project path), git
-    // exits with "fatal: not a git repository ...". Treat that as an
-    // authoritative empty result so the route handler can still respond
-    // 200 [] and the desktop main.log stays free of noise. Any other failure
-    // is a failure: callers keep their last known topology instead of
-    // treating "git could not answer" as "there are no worktrees".
-    if (isNotGitRepositoryError(error)) return [];
-    throw error;
-  }
+  return coalesceInFlight(inFlightWorktrees, directoryPath, async () => {
+    try {
+      const directoryGit = await createGit(directoryPath);
+      const repoRoot = await resolveGitRepositoryRoot(directoryPath, directoryGit);
+      const result = await runGitCommandOrThrow(
+        repoRoot,
+        ['worktree', 'list', '--porcelain'],
+        'Failed to list git worktrees'
+      );
+      return parseWorktreePorcelain(result.stdout).map((entry) => ({
+        head: entry.head || '',
+        name: path.basename(entry.worktree || ''),
+        branch: entry.branch || '',
+        path: entry.worktree,
+        prunable: entry.prunable === true,
+      }));
+    } catch (error) {
+      // Worktrees are an optional feature. When the caller passes a directory
+      // that is not inside any git repository (for example, the managed
+      // OpenCode's working directory or an unconfigured project path), git
+      // exits with "fatal: not a git repository ...". Treat that as an
+      // authoritative empty result so the route handler can still respond
+      // 200 [] and the desktop main.log stays free of noise. Any other failure
+      // is a failure: callers keep their last known topology instead of
+      // treating "git could not answer" as "there are no worktrees".
+      if (isNotGitRepositoryError(error)) return [];
+      throw error;
+    }
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -6247,23 +6285,26 @@ export async function renameBranch(directory, oldName, newName) {
 }
 
 export async function getRemotes(directory) {
-  const { git } = await createRepositoryGitContext(directory);
+  const key = normalizeDirectoryPath(directory) || String(directory ?? '');
+  return coalesceInFlight(inFlightRemotes, key, async () => {
+    const { git } = await createRepositoryGitContext(directory);
 
-  try {
-    const remotes = await git.getRemotes(true);
-    
-    return remotes.map((remote) => ({
-      name: remote.name,
-      fetchUrl: remote.refs.fetch,
-      pushUrl: remote.refs.push
-    }));
-  } catch (error) {
-    if (isNotGitRepositoryError(error)) {
-      return [];
+    try {
+      const remotes = await git.getRemotes(true);
+      
+      return remotes.map((remote) => ({
+        name: remote.name,
+        fetchUrl: remote.refs.fetch,
+        pushUrl: remote.refs.push
+      }));
+    } catch (error) {
+      if (isNotGitRepositoryError(error)) {
+        return [];
+      }
+      console.error('Failed to get remotes:', error);
+      throw error;
     }
-    console.error('Failed to get remotes:', error);
-    throw error;
-  }
+  });
 }
 
 export async function removeRemote(directory, options = {}) {

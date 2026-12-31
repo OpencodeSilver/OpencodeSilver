@@ -30,7 +30,7 @@ interface StatusRowProps {
   variant?: 'floating' | 'inline' | 'conversation';
 }
 
-export const StatusRow: React.FC<StatusRowProps> = ({
+export const StatusRow: React.FC<StatusRowProps> = React.memo(({
   isWorking = false,
   statusText = null,
   isGenericStatus,
@@ -99,7 +99,7 @@ export const StatusRow: React.FC<StatusRowProps> = ({
         <div
           className={
             variant === 'conversation'
-              ? "flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-card/85 border border-border/60 text-foreground w-fit max-w-full shadow-sm backdrop-blur-md transition-all animate-in fade-in slide-in-from-bottom-1 duration-200"
+              ? "flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-card/95 border border-border/60 text-foreground w-fit max-w-full shadow-sm transition-all animate-in fade-in slide-in-from-bottom-1 duration-200"
               : variant === 'inline'
                 ? "flex w-full min-w-0 items-center gap-2 h-8 whitespace-nowrap px-3 border-b border-[var(--border-soft,var(--border))]"
                 : "oc-glass-popover inline-flex w-max max-w-full items-center gap-2 h-8 whitespace-nowrap rounded-full [corner-shape:round] px-3"
@@ -126,6 +126,8 @@ export const StatusRow: React.FC<StatusRowProps> = ({
       ) : null}
     </div>
   );
-};
+});
+
+StatusRow.displayName = 'StatusRow';
 
 

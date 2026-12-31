@@ -59,20 +59,27 @@ const FAST = /haiku|luna|flash|lite\b|(^|[-_.])(mini|nano|fast|small|air|turbo|h
 const FRONTIER = /opus|fable|mythos|-sol\b|gpt-\d+(\.\d+)?-sol|argon|gemini-[\d.]+-(pro|ultra)|grok-\d|deepseek-(v|r)\d|kimi-k\d|glm-\d|qwen[\d.]+-(max|\d+(\.\d+)?t)|mistral-large|magistral|minimax-h\d|-max\b/;
 const BALANCED = /sonnet|terra|astra|gpt-\d|gemini|o\d|codex|grok|deepseek|kimi|glm|qwen|mistral|devstral|codestral|minimax|llama|muse/;
 
+const KNOWN_PROVIDERS = new Set<ModelProvider>(PROVIDER_PATTERNS.map(([name]) => name));
+
 const normalise = (modelId: string): string => modelId.trim().toLowerCase();
 
 export function inferProvider(modelId: string, declared?: string): ModelProvider {
-  if (declared && declared !== 'unknown') {
-    const known = PROVIDER_PATTERNS.find(([name]) => name === declared);
-    if (known) return known[0];
+  if (declared && declared !== 'unknown' && KNOWN_PROVIDERS.has(declared as ModelProvider)) {
+    return declared as ModelProvider;
   }
   const id = normalise(modelId);
-  return PROVIDER_PATTERNS.find(([, pattern]) => pattern.test(id))?.[0] ?? 'unknown';
+  for (let i = 0; i < PROVIDER_PATTERNS.length; i += 1) {
+    const [name, pattern] = PROVIDER_PATTERNS[i];
+    if (pattern.test(id)) return name;
+  }
+  return 'unknown';
 }
 
 export function inferTier(modelId: string): ModelTier {
   // Strip any `provider/` prefix (OpenRouter-style ids) before matching.
-  const id = normalise(modelId).split('/').pop() ?? '';
+  const norm = normalise(modelId);
+  const slash = norm.lastIndexOf('/');
+  const id = slash === -1 ? norm : norm.slice(slash + 1);
   if (FAST.test(id)) return 'fast';
   if (FRONTIER.test(id)) return 'frontier';
   if (BALANCED.test(id)) return 'balanced';

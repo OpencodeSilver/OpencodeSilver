@@ -117,7 +117,18 @@ export default defineConfig(({ command }) => ({
     __APP_VERSION__: JSON.stringify(packageJson.version),
   },
   optimizeDeps: {
-    include: ['@opencode/client'],
+    include: [
+      '@opencode/client',
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'zustand',
+      'clsx',
+      'tailwind-merge',
+      'sonner',
+      'cmdk',
+      '@remixicon/react',
+    ],
     // Crawl the whole app up front so dependencies are bundled once at start,
     // not discovered mid-load (which forces a full page reload).
     entries: ['index.html'],
@@ -162,6 +173,7 @@ export default defineConfig(({ command }) => ({
   build: {
     outDir: path.resolve(__dirname, 'dist'),
     emptyOutDir: true,
+    reportCompressedSize: false,
     chunkSizeWarningLimit: 500,
     rollupOptions: {
       input: {

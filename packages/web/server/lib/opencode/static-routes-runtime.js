@@ -30,7 +30,10 @@ export const createStaticRoutesRuntime = (dependencies) => {
     if (fs.existsSync(distPath)) {
       console.log(`Serving static files from ${distPath}`);
       const hashedAssetsPrefix = path.join(distPath, 'assets') + path.sep;
+      const indexHtmlPath = path.join(distPath, 'index.html');
       app.use(express.static(distPath, {
+        etag: true,
+        lastModified: true,
         setHeaders(res, filePath) {
           // Service workers should never be long-cached; iOS is especially sensitive.
           if (filePath.endsWith(`${path.sep}sw.js`)) {
@@ -58,7 +61,7 @@ export const createStaticRoutesRuntime = (dependencies) => {
       });
 
       app.get(/^(?!\/api|\/linear|.*\.(js|css|svg|png|jpg|jpeg|gif|ico|woff|woff2|ttf|eot|map)).*$/, (_req, res) => {
-        res.sendFile(path.join(distPath, 'index.html'));
+        res.sendFile(indexHtmlPath);
       });
       return;
     }

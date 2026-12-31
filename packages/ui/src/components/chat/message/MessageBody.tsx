@@ -1,4 +1,5 @@
 import React from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { Part } from '@/lib/opencode/model';
 import { isQuestionTool } from '@/lib/opencode/tools';
 
@@ -72,6 +73,8 @@ import { cloneMessageImageExportSource } from './imageExport';
 
 
 const CONTAIN_LAYOUT_STYLE = { contain: 'layout' as const, transform: 'translateZ(0)' };
+const EMPTY_PROJECTS_LIST: ReturnType<typeof useProjectsStore.getState>['projects'] = [];
+const EMPTY_WORKTREES_BY_PROJECT: ReturnType<typeof useSessionUIStore.getState>['availableWorktreesByProject'] = new Map();
 const MESSAGE_FOOTER_CONTAINER_STYLE = { containerType: 'inline-size' as const, containerName: 'message-footer' };
 const INLINE_MESSAGE_ACTIONS_CLASS_NAME = 'mt-2 mb-1 flex items-center justify-start gap-1.5';
 
@@ -1297,7 +1300,7 @@ const AssistantMessageBody = React.memo(({
     const createSessionFromAssistantMessage = useSessionUIStore((state) => state.createSessionFromAssistantMessage);
     const currentSessionId = useChatSessionSelection().sessionId;
     const getDirectoryForSession = useSessionUIStore((state) => state.getDirectoryForSession);
-    const projects = useProjectsStore((state) => state.projects);
+    const projects = useProjectsStore((state) => (canUseProjectPlanActions ? state.projects : EMPTY_PROJECTS_LIST));
     const effectiveDirectory = useEffectiveDirectory();
     const isReviewSessionView = reviewTransferDirection === 'review-to-original';
     const effectiveReviewTransferDirection = (!isMobile && !isVSCode) ? reviewTransferDirection : null;
@@ -1333,10 +1336,19 @@ const AssistantMessageBody = React.memo(({
     const [isSavingPlan, setIsSavingPlan] = React.useState(false);
     const [isForkDialogOpen, setIsForkDialogOpen] = React.useState(false);
     const [isForkSubmitting, setIsForkSubmitting] = React.useState(false);
-    const chatRenderMode = useUIStore((state) => state.chatRenderMode);
-    const collapsibleThinkingBlocks = useUIStore((state) => state.collapsibleThinkingBlocks);
-    const showSplitAssistantMessageActions = useUIStore((state) => state.showSplitAssistantMessageActions);
-    const timeFormatPreference = useUIStore((state) => state.timeFormatPreference);
+    const {
+        chatRenderMode,
+        collapsibleThinkingBlocks,
+        showSplitAssistantMessageActions,
+        timeFormatPreference,
+    } = useUIStore(
+        useShallow((state) => ({
+            chatRenderMode: state.chatRenderMode,
+            collapsibleThinkingBlocks: state.collapsibleThinkingBlocks,
+            showSplitAssistantMessageActions: state.showSplitAssistantMessageActions,
+            timeFormatPreference: state.timeFormatPreference,
+        })),
+    );
     const vscodeApi = useRuntimeAPIs().vscode;
     const isSortedRenderMode = chatRenderMode === 'sorted';
     const liveFinalActivity = React.useContext(LiveFinalActivityContext);
@@ -1345,15 +1357,18 @@ const AssistantMessageBody = React.memo(({
     const hasStopFinish = messageFinish === 'stop';
     const effectiveStreamPhase: StreamPhase = hasStopFinish ? 'completed' : streamPhase;
 
-    const availableWorktreesByProject = useSessionUIStore((state) => state.availableWorktreesByProject);
+    const availableWorktreesByProject = useSessionUIStore((state) => (
+        canUseProjectPlanActions ? state.availableWorktreesByProject : EMPTY_WORKTREES_BY_PROJECT
+    ));
     const sessionProjectRef = React.useMemo(() => {
+        if (!canUseProjectPlanActions) return null;
         const directory = effectiveDirectory
             ?? (currentSessionId ? getDirectoryForSession(currentSessionId) : null)
             ?? '';
         const resolved = resolveProjectForSessionDirectory(projects, availableWorktreesByProject, directory);
         return resolved ? { id: resolved.id, path: resolved.path } : null;
-    }, [availableWorktreesByProject, currentSessionId, effectiveDirectory, getDirectoryForSession, projects]);
-    const currentProjectRef = canUseProjectPlanActions ? sessionProjectRef : null;
+    }, [availableWorktreesByProject, canUseProjectPlanActions, currentSessionId, effectiveDirectory, getDirectoryForSession, projects]);
+    const currentProjectRef = sessionProjectRef;
 
     const isActiveTool = React.useCallback((toolPart: ToolPartType): boolean => {
         const state = (toolPart as Record<string, unknown>).state as Record<string, unknown> | undefined ?? {};

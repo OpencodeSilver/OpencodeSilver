@@ -34,9 +34,9 @@ const AssistantTextPart: React.FC<AssistantTextPartProps> = ({
     const rawText = typeof partWithText.text === 'string' ? partWithText.text : '';
     const contentText = typeof partWithText.content === 'string' ? partWithText.content : '';
     const valueText = typeof partWithText.value === 'string' ? partWithText.value : '';
-    const textContent = [rawText, contentText, valueText].reduce((best, candidate) => {
-        return candidate.length > best.length ? candidate : best;
-    }, '');
+    let textContent = rawText;
+    if (contentText.length > textContent.length) textContent = contentText;
+    if (valueText.length > textContent.length) textContent = valueText;
     const time = partWithText.time;
     const isFinalized = Boolean(time && typeof time.end !== 'undefined');
     const isStreaming = resolveAssistantTextStreaming({

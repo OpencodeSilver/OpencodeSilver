@@ -166,7 +166,13 @@ export function extractLiveTrajectory(
     }
   }
 
-  const runningStep = [...steps].reverse().find((s) => s.status === 'running');
+  let runningStep: TrajectoryStepItem | undefined;
+  for (let i = steps.length - 1; i >= 0; i -= 1) {
+    if (steps[i].status === 'running') {
+      runningStep = steps[i];
+      break;
+    }
+  }
   const lastStep = steps[steps.length - 1];
   const focusStep = runningStep || (lastStep?.status === 'running' ? lastStep : null);
 

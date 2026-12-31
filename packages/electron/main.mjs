@@ -33,6 +33,7 @@ import {
   getWindowIconPath,
   installPackagedUiRequestHandler,
   installStartupMarkSink,
+  invalidateSettingsCache,
   isDev,
   isMacMenuBarEnabled,
   macosMajorVersion,
@@ -309,6 +310,7 @@ const state = {
   trayController: null,
   trayFocusListener: null,
   lastFocusedWindowId: null,
+  lastDockBadgeCount: null,
   keepAwakeBlockerId: null,
 };
 
@@ -589,6 +591,7 @@ const writeJsonFile = async (filePath, data) => {
     if (process.platform !== 'win32') await fsp.chmod(tmp, 0o600);
     await replaceFileWithRetry(tmp, filePath);
     if (process.platform !== 'win32') await fsp.chmod(filePath, 0o600);
+    invalidateSettingsCache(filePath);
   } catch (error) {
     await fsp.rm(tmp, { force: true }).catch(() => {});
     throw error;
@@ -2226,6 +2229,7 @@ const createBrowserWindow = ({ label, restoreGeometry, url, runtimeConfig = {}, 
       trayEnabled: isMacMenuBarEnabled(),
     }),
   }));
+  applyWindowIcon(browserWindow);
   browserWindow.__ocLabel = label || nextWindowLabel();
   browserWindow.__ocRuntimeConfig = { apiBaseUrl: desktopApiBaseUrl, clientToken: desktopClientToken, requestHeaders: desktopRequestHeaders };
   browserWindow.__ocInitScript = buildInitScript(desktopLocalOrigin, state.bootOutcome, desktopApiBaseUrl, desktopClientToken, desktopRequestHeaders);
@@ -4238,8 +4242,9 @@ const handleInvoke = async (browserWindow, command, args = {}) => {
       try {
         const rawCount = args && typeof args.dockBadgeCount === 'number' ? args.dockBadgeCount : 0;
         const badgeCount = Number.isFinite(rawCount) ? Math.max(0, Math.floor(rawCount)) : 0;
-        if (typeof app.setBadgeCount === 'function') {
+        if (badgeCount !== state.lastDockBadgeCount && typeof app.setBadgeCount === 'function') {
           app.setBadgeCount(badgeCount);
+          state.lastDockBadgeCount = badgeCount;
         }
       } catch (error) {
         log.warn('[electron] dock badge update failed', error);

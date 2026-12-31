@@ -43,10 +43,13 @@ export interface MissionOrchestratorOptions {
   autoPersist?: boolean;
 }
 
+const HIGH_RISK_KEYWORDS = ['delete', 'drop', 'truncate', 'force', 'rm -rf', 'refactor', 'migrate', 'auth'] as const;
+
 export class SilverMissionOrchestrator {
   private missions = new Map<string, MissionManifest>();
   private readonly defaultAuthor: string;
   private storageDir: string | null;
+  private storageDirEnsured = false;
   private readonly autoPersist: boolean;
 
   constructor(authorOrOptions?: string | MissionOrchestratorOptions) {
@@ -90,9 +93,11 @@ export class SilverMissionOrchestrator {
         } catch {
           // Gracefully fallback to in-memory mode when storage directory is not writable (e.g. sandboxed environments)
           this.storageDir = null;
+          this.storageDirEnsured = false;
           return;
         }
       }
+      this.storageDirEnsured = true;
 
       const files = fs.readdirSync(this.storageDir);
       for (const file of files) {
@@ -280,14 +285,14 @@ export class SilverMissionOrchestrator {
    */
   public deleteMission(missionId: string): boolean {
     const deleted = this.missions.delete(missionId);
-    if (this.storageDir && typeof fs.existsSync === 'function') {
+    if (this.storageDir && typeof fs.unlinkSync === 'function') {
       try {
         const filePath = path.join(this.storageDir, `${missionId}.json`);
-        if (fs.existsSync(filePath)) {
-          fs.unlinkSync(filePath);
-        }
+        fs.unlinkSync(filePath);
       } catch (err) {
-        console.warn(`[SilverMissionOrchestrator] Error deleting mission file ${missionId}:`, err);
+        if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+          console.warn(`[SilverMissionOrchestrator] Error deleting mission file ${missionId}:`, err);
+        }
       }
     }
     return deleted;
@@ -306,24 +311,27 @@ export class SilverMissionOrchestrator {
   }
 
   public persistMission(manifest: MissionManifest): void {
-    if (!this.autoPersist || !this.storageDir || typeof fs.existsSync !== 'function') return;
+    if (!this.autoPersist || !this.storageDir || typeof fs.writeFileSync !== 'function') return;
     try {
-      if (!fs.existsSync(this.storageDir)) {
-        fs.mkdirSync(this.storageDir, { recursive: true });
+      if (!this.storageDirEnsured) {
+        if (!fs.existsSync(this.storageDir)) {
+          fs.mkdirSync(this.storageDir, { recursive: true });
+        }
+        this.storageDirEnsured = true;
       }
       const filePath = path.join(this.storageDir, `${manifest.missionId}.json`);
       fs.writeFileSync(filePath, JSON.stringify(manifest, null, 2), 'utf8');
     } catch (err) {
+      this.storageDirEnsured = false;
       console.warn(`[SilverMissionOrchestrator] Failed to persist mission ${manifest.missionId}:`, err);
     }
   }
 
   private calculateRiskScore(objective: string, phases: MissionPhase[]): number {
     let score = 20; // baseline
-    const highRiskKeywords = ['delete', 'drop', 'truncate', 'force', 'rm -rf', 'refactor', 'migrate', 'auth'];
     const lower = objective.toLowerCase();
 
-    for (const kw of highRiskKeywords) {
+    for (const kw of HIGH_RISK_KEYWORDS) {
       if (lower.includes(kw)) score += 15;
     }
 

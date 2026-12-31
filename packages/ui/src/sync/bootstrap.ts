@@ -129,13 +129,15 @@ async function initializeDirectory(input: DirectoryBootstrapInput): Promise<Boot
   }
   const state = store.getState()
 
-  // Seed from global state while we fetch directory-specific data
+  // Seed from global state while we fetch directory-specific data in one batched commit
+  const seedPatch: Partial<State> = { status: "partial" }
   const seededProject = projectID(directory, g.projects)
-  if (seededProject) commit({ project: seededProject })
-  if (Object.keys(state.config ?? {}).length === 0 && Object.keys(g.config ?? {}).length > 0) {
-    if (commit({ config: g.config })) emitSyncConfigChanged(directory, g.config)
+  if (seededProject) seedPatch.project = seededProject
+  const shouldSeedConfig = Object.keys(state.config ?? {}).length === 0 && Object.keys(g.config ?? {}).length > 0
+  if (shouldSeedConfig) seedPatch.config = g.config
+  if (commit(seedPatch) && shouldSeedConfig) {
+    emitSyncConfigChanged(directory, g.config)
   }
-  commit({ status: "partial" })
   if (input.isStale?.()) return "stale"
 
   // Queue live recovery first. Each read commits independently and a failing
