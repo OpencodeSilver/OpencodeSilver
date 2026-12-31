@@ -231,7 +231,13 @@ export const getWindowIcon = () => {
     try {
       const img = nativeImage.createFromPath(iconPath);
       if (img && !img.isEmpty()) {
-        cachedWindowIcon = img;
+        // Windows HICON / Taskbar max supported dimension is 256x256 (512x512 overflows
+        // the Win32 icon spec and is dropped/ignored by Explorer's taskbar).
+        const { width, height } = img.getSize();
+        const normalized = process.platform === 'win32' && (width > 256 || height > 256)
+          ? img.resize({ width: 256, height: 256, quality: 'best' })
+          : img;
+        cachedWindowIcon = normalized;
         cachedWindowIconResolved = true;
         return cachedWindowIcon;
       }
