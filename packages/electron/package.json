@@ -93,6 +93,10 @@
         "to": "icons/icon.png"
       },
       {
+        "from": "resources/icons/app-icon.png",
+        "to": "icons/app-icon.png"
+      },
+      {
         "from": "resources/icons/tray",
         "to": "icons/tray"
       },
