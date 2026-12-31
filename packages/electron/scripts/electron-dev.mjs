@@ -38,13 +38,16 @@ function spawnProcess(command, args, options = {}) {
     ? ['/d', '/s', '/c', ['call', quoteWindowsCommandArg(resolvedCommand), ...args.map(quoteWindowsCommandArg)].join(' ')]
     : args;
 
+  const childEnv = { ...process.env, OPENCODESILVER_ELECTRON_DEV: '1', ...(options.env || {}) };
+  delete childEnv.ELECTRON_RUN_AS_NODE;
+
   return spawn(spawnCommand, spawnArgs, {
     cwd: repoRoot,
-    env: { ...process.env, OPENCODESILVER_ELECTRON_DEV: '1' },
     stdio: 'inherit',
     detached: process.platform !== 'win32',
     windowsVerbatimArguments: isWindowsCommandScript,
     ...options,
+    env: childEnv,
   });
 }
 
