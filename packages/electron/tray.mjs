@@ -113,6 +113,15 @@ const toTemplateImage = (p) => {
         quality: 'best',
       });
     }
+  } else if (process.platform === 'win32') {
+    const { width, height } = image.getSize();
+    if (width > 32 || height > 32) {
+      image = image.resize({
+        width: 32,
+        height: 32,
+        quality: 'best',
+      });
+    }
   }
   return image;
 };
