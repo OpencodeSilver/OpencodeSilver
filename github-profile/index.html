@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpencodeSilver — Ahmed (GEMTM) | مهندس برمجيات ومعماري أنظمة الذكاء الاصطناعي</title>
+  <meta name="description" content="الملف الشخصي والواجهة التفاعلية لـ أحمد (GEMTM) — مؤسس OpencodeSilver وخبير جميع تخصصات البرمجة والذكاء الاصطناعي." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #060911;
+      --bg-surface: #0D1424;
+      --bg-elevated: #131D33;
+      --ink-primary: #EBF1FA;
+      --ink-secondary: #9FB0C9;
+      --ink-muted: #647692;
+      --silver-bright: #E2E8F0;
+      --accent-cyan: #38BDF8;
+      --accent-indigo: #818CF8;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.36);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --font-ar: 'Cairo', system-ui, -apple-system, sans-serif;
+      --font-en: 'Space Grotesk', 'Cairo', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-ar);
+      line-height: 1.75;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    html[dir="ltr"] body {
+      font-family: var(--font-en);
+    }
+
+    /* Ambient Geometric Canvas */
+    #constellation-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    /* Decorative Architectural Orbs */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-1 {
+      width: 460px;
+      height: 460px;
+      background: rgba(56, 189, 248, 0.11);
+      top: -120px;
+      inset-inline-start: -100px;
+    }
+    .glow-2 {
+      width: 420px;
+      height: 420px;
+      background: rgba(129, 140, 248, 0.1);
+      bottom: 5%;
+      inset-inline-end: -120px;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 24px 96px;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 16px;
+      z-index: 40;
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      border-radius: var(--radius-pill);
+      background: rgba(13, 20, 36, 0.78);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+      border: 1px solid rgba(226, 232, 240, 0.25);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--accent-cyan);
+      outline: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-subtle);
+      color: var(--ink-primary);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
+      color: #050811;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 64px 0 44px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(2.2rem, 4.4vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.22;
+      margin-bottom: 18px;
+      background: linear-gradient(180deg, #FFFFFF 15%, #B8C7DD 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 1.12rem;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .hero-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .highlight-item strong {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--silver-bright);
+      font-family: var(--font-mono);
+    }
+
+    .highlight-item span {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    /* Hero Visual Frame (Story Banner + Geometric Shapes) */
+    .hero-visual-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 14px;
+      background: linear-gradient(155deg, rgba(226, 232, 240, 0.12), rgba(13, 20, 36, 0.92));
+      border: 1px solid rgba(226, 232, 240, 0.16);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-banner-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #070B14;
+      aspect-ratio: 16 / 9;
+      cursor: zoom-in;
+    }
+
+    .hero-banner-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .hero-banner-wrap:hover img {
+      transform: scale(1.03);
+    }
+
+    .banner-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 6px 4px;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+    }
+
+    .banner-caption code {
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      font-size: 0.82rem;
+    }
+
+    /* Geometric Divider Wave */
+    .geo-divider {
+      margin: 28px 0 52px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--ink-muted);
+    }
+
+    .geo-divider::before,
+    .geo-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.25), transparent);
+    }
+
+    /* Section Headings */
+    .section {
+      margin-bottom: 84px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .section-head p {
+      color: var(--ink-secondary);
+      max-width: 60ch;
+      font-size: 1rem;
+    }
+
+    /* About Story Asymmetric Layout */
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    .story-panel,
+    .identity-terminal {
+      background: rgba(13, 20, 36, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .story-panel p {
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+      font-size: 1.03rem;
+    }
+
+    .story-pillars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .pillar {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .pillar strong {
+      display: block;
+      color: var(--ink-primary);
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+
+    .pillar span {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    /* Identity Code Window */
+    .identity-terminal {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #0B1222 0%, #090E1B 100%);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .terminal-dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .terminal-dots i:nth-child(1) { background: #F87171; }
+    .terminal-dots i:nth-child(2) { background: #FBBF24; }
+    .terminal-dots i:nth-child(3) { background: #34D399; }
+
+    .terminal-file {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .code-block {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.7;
+      color: #CBD5E1;
+      overflow-x: auto;
+    }
+
+    .c-key { color: #818CF8; }
+    .c-prop { color: #38BDF8; }
+    .c-str { color: #A7F3D0; }
+    .c-pun { color: #64748B; }
+
+    /* Filter Pills for All Programming Specializations */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: rgba(13, 20, 36, 0.75);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .filter-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Specializations Grid with Distinct Geometric Accents */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 18px;
+    }
+
+    .spec-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(13, 20, 36, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .spec-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-3px);
+    }
+
+    .spec-card.hidden {
+      display: none;
+    }
+
+    .spec-shape-bg {
+      position: absolute;
+      inset-inline-end: -18px;
+      top: -18px;
+      width: 96px;
+      height: 96px;
+      opacity: 0.14;
+      pointer-events: none;
+    }
+
+    .spec-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      color: var(--accent-cyan);
+    }
+
+    .spec-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .spec-card p {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      flex: 1;
+    }
+
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 6px;
+    }
+
+    .tech-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: var(--silver-bright);
+    }
+
+    /* Flagship OpencodeSilver Showcase */
+    .flagship-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 36px;
+      background: linear-gradient(135deg, rgba(19, 29, 51, 0.96) 0%, rgba(9, 14, 27, 0.98) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .flagship-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin: 22px 0 28px;
+    }
+
+    .flagship-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--ink-secondary);
+      font-size: 0.96rem;
+    }
+
+    .flagship-list li svg {
+      flex-shrink: 0;
+      margin-top: 4px;
+      color: var(--accent-cyan);
+    }
+
+    /* Geometric Architecture Orbit SVG Panel */
+    .orbit-panel {
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(6, 9, 17, 0.6);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .orbit-svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 7, 14, 0.9);
+      backdrop-filter: blur(10px);
+      display: none;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .lightbox.open {
+      display: grid;
+    }
+
+    .lightbox img {
+      max-width: min(1100px, 95vw);
+      max-height: 85vh;
+      border-radius: 18px;
+      border: 1px solid rgba(226, 232, 240, 0.2);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+    }
+
+    @media (max-width: 960px) {
+      .hero,
+      .story-grid,
+      .flagship-card {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="constellation-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow glow-2" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <a class="brand-mark" href="#top">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3" fill="#E2E8F0" stroke="none"></circle>
+          </svg>
+        </span>
+        <span>OpencodeSilver</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#about" data-i18n="nav_about">نبذة عني</a></li>
+        <li><a href="#specializations" data-i18n="nav_specs">التخصصات البرمجية</a></li>
+        <li><a href="#flagship" data-i18n="nav_flagship">المشروع الرائد</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button id="lang-toggle" class="btn btn-ghost" type="button" aria-label="Switch Language">EN</button>
+        <a class="btn btn-primary" href="https://github.com/OpencodeSilver" target="_blank" rel="noopener noreferrer" data-i18n="nav_github">حساب GitHub</a>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="top" class="hero">
+      <div class="hero-copy">
+        <h1 data-i18n="hero_title">أحمد (GEMTM) — هندسة برمجية شاملة وأنظمة ذكاء اصطناعي مستقلة</h1>
+        <p class="hero-lead" data-i18n="hero_lead">
+          مؤسس ومطوّر منصة OpencodeSilver. أصمّم وأبني أنظمة متكاملة تمتد عبر جميع تخصصات البرمجة: من الوكلاء الذكية وتحليل الشيفرة الدلالي، إلى تطبيقات الويب وسطح المكتب والجوال وإضافات المحررات والأمن السيبراني.
+        </p>
+
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="https://github.com/OpencodeSilver" target="_blank" rel="noopener noreferrer" data-i18n="cta_visit">تصفّح مستودعاتي على GitHub</a>
+          <a class="btn btn-ghost" href="#specializations" data-i18n="cta_explore">استكشف التخصصات البرمجية</a>
+        </div>
+
+        <div class="hero-highlights">
+          <div class="highlight-item">
+            <strong>8+</strong>
+            <span data-i18n="stat_domains">تخصصات برمجية متكاملة</span>
+          </div>
+          <div class="highlight-item">
+            <strong>4</strong>
+            <span data-i18n="stat_platforms">منصات: ويب، مكتب، جوال، VS Code</span>
+          </div>
+          <div class="highlight-item">
+            <strong>BiDi</strong>
+            <span data-i18n="stat_bidi">دعم أصيل للعربية والإنجليزية</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Story Banner Showcase -->
+      <div class="hero-visual-card">
+        <div class="hero-banner-wrap" id="banner-trigger" title="اضغط للتكبير">
+          <img src="./hero-banner.jpg" alt="صورة تحكي قصة أحمد (GEMTM) — OpencodeSilver" />
+        </div>
+        <div class="banner-caption">
+          <span data-i18n="banner_note">لوحة الهوية البصرية — اضغط للمعاينة بالحجم الكامل</span>
+          <code>github.com/OpencodeSilver</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- Geometric Divider -->
+    <div class="geo-divider" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="14" y="2" width="16.97" height="16.97" transform="rotate(45 14 2)" stroke="#38BDF8" stroke-width="1.4" />
+        <circle cx="14" cy="14" r="3" fill="#E2E8F0" />
+      </svg>
+    </div>
+
+    <!-- About Me Section -->
+    <section id="about" class="section">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="about_title">قصتي وهويتي البرمجية</h2>
+          <p data-i18n="about_sub">رؤية هندسية تجمع بين قوة الأنظمة المستقلة وجمال التجربة الرقمية.</p>
+        </div>
+      </div>
+
+      <div class="story-grid">
+        <div class="story-panel">
+          <p data-i18n="about_p1">
+            أؤمن أن البرمجة ليست مجرد كتابة أسطر من الكود، بل صناعة أنظمة ذكية موثوقة تمنح المستخدم والمطوّر قدرة حقيقية على الإنجاز. من هذا الشغف انطلق مشروع <strong>OpencodeSilver</strong> ليكون بيئة عمل برمجية متكاملة تجمع عدة نماذج ذكاء اصطناعي وتتحقق من جودة وأمان الشيفرة قبل وصولها للإنتاج.
+          </p>
+          <p data-i18n="about_p2">
+            أعمل عبر كامل دورة حياة البرمجيات: التخطيط المعماري، تصميم الواجهات المتجاوبة، بناء الخوادم وقواعد البيانات، تطوير تطبيقات سطح المكتب والجوال، وتأمين البنية التحتية والأتمتة.
+          </p>
+
+          <div class="story-pillars">
+            <div class="pillar">
+              <strong data-i18n="p1_t">معمارية نظيفة وقابلة للتوسّع</strong>
+              <span data-i18n="p1_d">تنظيم Monorepo، كود معياري، واختبارات دقيقة.</span>
+            </div>
+            <div class="pillar">
+              <strong data-i18n="p2_t">أمان استباقي للشيفرة</strong>
+              <span data-i18n="p2_d">تحليل AST ورصد الثغرات وتسريبات المفاتيح مبكراً.</span>
+            </div>
+            <div class="pillar">
+              <strong data-i18n="p3_t">تجربة مستخدم متقنة</strong>
+              <span data-i18n="p3_d">واجهات عصرية وسلسة تدعم RTL وLTR باحترافية.</span>
+            </div>
+            <div class="pillar">
+              <strong data-i18n="p4_t">ابتكار في الذكاء الاصطناعي</strong>
+              <span data-i18n="p4_d">وكلاء مستقلون وتوافق متعدد النماذج لإنتاج أعلى دقة.</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="identity-terminal" aria-label="Developer Identity Code">
+          <div class="terminal-bar">
+            <div class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="terminal-file">opencodesilver.profile.ts</span>
+          </div>
+          <pre class="code-block"><code><span class="c-key">export const</span> profile <span class="c-pun">=</span> <span class="c-pun">{</span>
+  <span class="c-prop">creator</span><span class="c-pun">:</span> <span class="c-str">"Ahmed (GEMTM)"</span><span class="c-pun">,</span>
+  <span class="c-prop">handle</span><span class="c-pun">:</span> <span class="c-str">"@OpencodeSilver"</span><span class="c-pun">,</span>
+  <span class="c-prop">github</span><span class="c-pun">:</span> <span class="c-str">"https://github.com/OpencodeSilver"</span><span class="c-pun">,</span>
+  <span class="c-prop">coreEngine</span><span class="c-pun">:</span> <span class="c-str">"@opencodesilver/core"</span><span class="c-pun">,</span>
+  <span class="c-prop">specialties</span><span class="c-pun">:</span> <span class="c-pun">[</span>
+    <span class="c-str">"Autonomous AI Agents"</span><span class="c-pun">,</span>
+    <span class="c-str">"Full-Stack Web &amp; APIs"</span><span class="c-pun">,</span>
+    <span class="c-str">"Desktop, Mobile &amp; VS Code"</span><span class="c-pun">,</span>
+    <span class="c-str">"AST Security &amp; DevOps"</span><span class="c-pun">,</span>
+    <span class="c-str">"Arabic NLP &amp; BiDi UI"</span>
+  <span class="c-pun">],</span>
+  <span class="c-prop">mission</span><span class="c-pun">:</span> <span class="c-str">"Build intelligent tools with precision."</span>
+<span class="c-pun">};</span></code></pre>
+        </aside>
+      </div>
+    </section>
+
+    <!-- All Programming Specializations Section -->
+    <section id="specializations" class="section">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="specs_title">جميع التخصصات في عالم البرمجة</h2>
+          <p data-i18n="specs_sub">منظومة شاملة من المهارات الهندسية مرتّبة حسب المجال، مع إمكانية التصفية السريعة.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="تصفية التخصصات">
+        <button class="filter-btn active" data-filter="all" data-i18n="f_all">الكل (8)</button>
+        <button class="filter-btn" data-filter="ai" data-i18n="f_ai">الذكاء الاصطناعي</button>
+        <button class="filter-btn" data-filter="web" data-i18n="f_web">الويب والواجهات</button>
+        <button class="filter-btn" data-filter="systems" data-i18n="f_systems">الأنظمة والمنصات</button>
+        <button class="filter-btn" data-filter="security" data-i18n="f_security">الأمن والسحابة</button>
+      </div>
+
+      <div class="spec-grid">
+        <!-- 1. AI & Autonomous Agents -->
+        <article class="spec-card" data-category="ai">
+          <svg class="spec-shape-bg" viewBox="0 0 100 100" fill="none" stroke="#38BDF8" stroke-width="1.5">
+            <polygon points="50,5 93,28 93,72 50,95 7,72 7,28" />
+            <circle cx="50" cy="50" r="18" />
+          </svg>
+          <div class="spec-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
+            </svg>
+          </div>
+          <h3 data-i18n="s1_t">الذكاء الاصطناعي والوكلاء المستقلون</h3>
+          <p data-i18n="s1_d">تصميم محركات التوافق متعدد النماذج، تنسيق المهام الذاتي، تكامل MCP، ومعالجة اللغة العربية (NLP &amp; BiDi).</p>
+          <div class="tech-tags">
+            <span class="tech-tag">LLMs</span>
+            <span class="tech-tag">MCP</span>
+            <span class="tech-tag">Multi-Agent</span>
+            <span class="tech-tag">Python</span>
+          </div>
+        </article>
+
+        <!-- 2. Frontend & UI/UX -->
+        <article class="spec-card" data-category="web">
+          <svg class="spec-shape-bg" viewBox="0 0 100 100" fill="none" stroke="#818CF8" stroke-width="1.5">
+            <rect x="14" y="14" width="72" height="72" rx="18" />
+            <rect x="30" y="30" width="40" height="40" rx="10" />
+          </svg>
+          <div class="spec-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>
+            </svg>
+          </div>
+          <h3 data-i18n="s2_t">تطوير الواجهات الأمامية وUI/UX</h3>
+          <p data-i18n="s2_d">بناء واجهات سريعة وأنظمة تصميم متماسكة بتجربة استخدام فائقة ودعم كامل للغتين العربية والإنجليزية.</p>
+          <div class="tech-tags">
+            <span class="tech-tag">React</span>
+            <span class="tech-tag">Next.js</span>
+            <span class="tech-tag">TypeScript</span>
+            <span class="tech-tag">Tailwind</span>
+          </div>
+        </article>
+
+        <!-- 3. Backend & Databases -->
+        <article class="spec-card" data-category="web">
+          <svg class="spec-shape-bg" viewBox="0 0 100 100" fill="none" stroke="#38BDF8" stroke-width="1.5">
+            <circle cx="50" cy="50" r="42" />
+            <ellipse cx="50" cy="50" rx="42" ry="18" />
+          </svg>
+          <div class="spec-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+            </svg>
+          </div>
+          <h3 data-i18n="s3_t">الأنظمة الخلفية وقواعد البيانات</h3>
+          <p data-i18n="s3_d">تطوير واجهات REST وWebSockets عالية الأداء، وهندسة قواعد بيانات علائقية وغير علائقية قابلة للتوسّع.</p>
+          <div class="tech-tags">
+            <span class="tech-tag">Bun</span>
+            <span class="tech-tag">Node.js</span>
+            <span class="tech-tag">PostgreSQL</span>
+            <span class="tech-tag">Prisma</span>
+          </div>
+        </article>
+
+        <!-- 4. Mobile Apps -->
+        <article class="spec-card" data-category="systems">
+          <svg class="spec-shape-bg" viewBox="0 0 100 100" fill="none" stroke="#818CF8" stroke-width="1.5">
+            <polygon points="50,8 92,86 8,86" />
+          </svg>
+          <div class="spec-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+            </svg>
+          </div>
+          <h3 data-i18n="s4_t">تطوير تطبيقات الجوال</h3>
+          <p data-i18n="s4_d">تطبيقات Android وiOS عابرة للمنصات مع مزامنة لحظية وإشعارات فورية وتطبيقات ويب تقدمية (PWA).</p>
+          <div class="tech-tags">
+            <span class="tech-tag">Flutter</span>
+            <span class="tech-tag">Capacitor</span>
+            <span class="tech-tag">Android</span>
+            <span class="tech-tag">iOS</span>
+          </div>
+        </article>
+
+        <!-- 5. Desktop & VS Code Extensions -->
+        <article class="spec-card" data-category="systems">
+          <svg class="spec-shape-bg" viewBox="0 0 100 100" fill="none" stroke="#38BDF8" stroke-width="1.5">
+            <polygon points="50,6 94,50 50,94 6,50" />
+          </svg>
+          <div class="spec-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>
+            </svg>
+          </div>
+          <h3 data-i18n="s5_t">تطبيقات سطح المكتب وإضافات IDE</h3>
+          <p data-i18n="s5_d">بناء تطبيقات Electron لـ Windows وmacOS وLinux، وإضافات VS Code وأدوات CLI الاحترافية.</p>
+          <div class="tech-tags">
+            <span class="tech-tag">Electron</span>
+            <span class="tech-tag">VS Code API</span>
+            <span class="tech-tag">CLI</span>
+            <span class="tech-tag">SDK</span>
+          </div>
+        </article>
+
+        <!-- 6. Cybersecurity & AST -->
+        <article class="spec-card" data-category="security">
+          <svg class="spec-shape-bg" viewBox="0 0 100 100" fill="none" stroke="#38BDF8" stroke-width="1.5">
+            <path d="M50 8 L88 24 V52 C88 74 70 88 50 95 C30 88 12 74 12 52 V24 Z" />
+          </svg>
+          <div class="spec-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <h3 data-i18n="s6_t">الأمن السيبراني وتحليل الشيفرة (AST)</h3>
+          <p data-i18n="s6_d">فحص دلالي فوري للتغييرات، كشف تسريبات المفاتيح والاعتمادات، وتحليل نطاق التأثير الأمني قبل النشر.</p>
+          <div class="tech-tags">
+            <span class="tech-tag">AST Diff</span>
+            <span class="tech-tag">AppSec</span>
+            <span class="tech-tag">E2E Relay</span>
+            <span class="tech-tag">Auditing</span>
+          </div>
+        </article>
+
+        <!-- 7. Cloud, DevOps & Automation -->
+        <article class="spec-card" data-category="security">
+          <svg class="spec-shape-bg" viewBox="0 0 100 100" fill="none" stroke="#818CF8" stroke-width="1.5">
+            <circle cx="34" cy="54" r="24" />
+            <circle cx="64" cy="48" r="28" />
+          </svg>
+          <div class="spec-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+            </svg>
+          </div>
+          <h3 data-i18n="s7_t">السحابة والأتمتة وDevOps</h3>
+          <p data-i18n="s7_d">بناء خطوط التكامل والنشر المستمر (CI/CD)، الحاويات، أتمتة سير العمل عبر n8n، وإدارة الخوادم.</p>
+          <div class="tech-tags">
+            <span class="tech-tag">Docker</span>
+            <span class="tech-tag">CI/CD</span>
+            <span class="tech-tag">n8n</span>
+            <span class="tech-tag">Linux</span>
+          </div>
+        </article>
+
+        <!-- 8. Software Architecture & Testing -->
+        <article class="spec-card" data-category="ai">
+          <svg class="spec-shape-bg" viewBox="0 0 100 100" fill="none" stroke="#38BDF8" stroke-width="1.5">
+            <circle cx="50" cy="50" r="38" stroke-dasharray="6 6" />
+            <polygon points="50,18 78,66 22,66" />
+          </svg>
+          <div class="spec-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <h3 data-i18n="s8_t">هندسة البرمجيات والاختبارات</h3>
+          <p data-i18n="s8_d">هيكلة المستودعات الموحّدة (Monorepos)، كتابة اختبارات الوحدات والتكامل، وتحسين الأداء والتوثيق.</p>
+          <div class="tech-tags">
+            <span class="tech-tag">Monorepo</span>
+            <span class="tech-tag">Unit Tests</span>
+            <span class="tech-tag">Clean Code</span>
+            <span class="tech-tag">Perf</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Flagship Project Spotlight -->
+    <section id="flagship" class="section">
+      <div class="flagship-card">
+        <div>
+          <h2 data-i18n="flag_title">OpencodeSilver — المشروع الرائد</h2>
+          <p style="color: var(--ink-secondary); margin-top: 10px;" data-i18n="flag_desc">
+            بيئة عمل برمجية مستقلة مدعومة بمحرك Silver Intelligence Engine تمنح المطورين تحكماً كاملاً بالوكلاء الذكية عبر جميع المنصات.
+          </p>
+          <ul class="flagship-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="flag_l1">تنفيذ متوازٍ ومقارنة ذكية بين عدة نماذج AI في وقت واحد (Multi-Model Consensus).</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="flag_l2">فحص أمني فوري للشيفرة (AST Inspector) لمنع تسريب الأسرار والأخطاء الحرجة.</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span data-i18n="flag_l3">تعمل بسلاسة على سطح المكتب والويب وVS Code والجوال مع دعم عربي أصيل.</span>
+            </li>
+          </ul>
+          <a class="btn btn-primary" href="https://github.com/OpencodeSilver/OpencodeSilver" target="_blank" rel="noopener noreferrer" data-i18n="flag_btn">استعراض OpencodeSilver على GitHub</a>
+        </div>
+
+        <!-- Custom Geometric Orbital Architecture Illustration -->
+        <div class="orbit-panel" aria-hidden="true">
+          <svg class="orbit-svg" viewBox="0 0 320 320" fill="none">
+            <defs>
+              <linearGradient id="silverRing" x1="0" y1="0" x2="320" y2="320" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="50%" stop-color="#E2E8F0" />
+                <stop offset="100%" stop-color="#818CF8" />
+              </linearGradient>
+            </defs>
+            <circle cx="160" cy="160" r="128" stroke="url(#silverRing)" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="5 7" />
+            <circle cx="160" cy="160" r="92" stroke="url(#silverRing)" stroke-opacity="0.55" stroke-width="1.4" />
+            <polygon points="160,46 259,103 259,217 160,274 61,217 61,103" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.2" />
+            <circle cx="160" cy="160" r="44" fill="#0E172A" stroke="url(#silverRing)" stroke-width="2" />
+            <text x="160" y="156" text-anchor="middle" fill="#EBF1FA" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">SILVER</text>
+            <text x="160" y="174" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-size="10">CORE AI</text>
+            <!-- Orbital Nodes -->
+            <g fill="#0D1424" stroke="#38BDF8" stroke-width="1.6">
+              <circle cx="160" cy="32" r="16" />
+              <circle cx="271" cy="96" r="16" />
+              <circle cx="271" cy="224" r="16" />
+              <circle cx="160" cy="288" r="16" />
+              <circle cx="49" cy="224" r="16" />
+              <circle cx="49" cy="96" r="16" />
+            </g>
+            <g fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+              <text x="160" y="35">AI</text>
+              <text x="271" y="99">WEB</text>
+              <text x="271" y="227">APP</text>
+              <text x="160" y="291">SEC</text>
+              <text x="49" y="227">IDE</text>
+              <text x="49" y="99">OPS</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span data-i18n="footer_copy">صُمّم بعناية ليعكس هوية أحمد (GEMTM) — OpencodeSilver</span>
+      <a class="btn btn-ghost" href="https://github.com/OpencodeSilver" target="_blank" rel="noopener noreferrer">github.com/OpencodeSilver</a>
+    </footer>
+  </div>
+
+  <!-- Lightbox Modal for Full-Screen Banner View -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="معاينة الصورة">
+    <img src="./hero-banner.jpg" alt="OpencodeSilver Story Banner Full Size" />
+  </div>
+
+  <script>
+    // 1. Subtle Geometric Constellation Canvas
+    (function initConstellation() {
+      const canvas = document.getElementById('constellation-canvas');
+      if (!canvas) return;
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0;
+      const nodes = [];
+      const count = 46;
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      for (let i = 0; i < count; i++) {
+        nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: (Math.random() - 0.5) * 0.32,
+          r: Math.random() * 1.6 + 0.8
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          if (!prefersReduced) {
+            a.x += a.vx;
+            a.y += a.vy;
+            if (a.x < 0 || a.x > width) a.vx *= -1;
+            if (a.y < 0 || a.y > height) a.vy *= -1;
+          }
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+          ctx.fill();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 145) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 145) * 0.16})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // 2. Specialization Category Filtering
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const specCards = document.querySelectorAll('.spec-card');
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.filter;
+        filterButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        specCards.forEach((card) => {
+          const show = selected === 'all' || card.dataset.category === selected;
+          card.classList.toggle('hidden', !show);
+        });
+      });
+    });
+
+    // 3. Lightbox for Signature Story Banner
+    const bannerTrigger = document.getElementById('banner-trigger');
+    const lightbox = document.getElementById('lightbox');
+    bannerTrigger.addEventListener('click', () => lightbox.classList.add('open'));
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+    });
+
+    // 4. Arabic (RTL) / English (LTR) Switcher
+    const translations = {
+      ar: {
+        nav_about: 'نبذة عني',
+        nav_specs: 'التخصصات البرمجية',
+        nav_flagship: 'المشروع الرائد',
+        nav_github: 'حساب GitHub',
+        hero_title: 'أحمد (GEMTM) — هندسة برمجية شاملة وأنظمة ذكاء اصطناعي مستقلة',
+        hero_lead: 'مؤسس ومطوّر منصة OpencodeSilver. أصمّم وأبني أنظمة متكاملة تمتد عبر جميع تخصصات البرمجة: من الوكلاء الذكية وتحليل الشيفرة الدلالي، إلى تطبيقات الويب وسطح المكتب والجوال وإضافات المحررات والأمن السيبراني.',
+        cta_visit: 'تصفّح مستودعاتي على GitHub',
+        cta_explore: 'استكشف التخصصات البرمجية',
+        stat_domains: 'تخصصات برمجية متكاملة',
+        stat_platforms: 'منصات: ويب، مكتب، جوال، VS Code',
+        stat_bidi: 'دعم أصيل للعربية والإنجليزية',
+        banner_note: 'لوحة الهوية البصرية — اضغط للمعاينة بالحجم الكامل',
+        about_title: 'قصتي وهويتي البرمجية',
+        about_sub: 'رؤية هندسية تجمع بين قوة الأنظمة المستقلة وجمال التجربة الرقمية.',
+        about_p1: 'أؤمن أن البرمجة ليست مجرد كتابة أسطر من الكود، بل صناعة أنظمة ذكية موثوقة تمنح المستخدم والمطوّر قدرة حقيقية على الإنجاز. من هذا الشغف انطلق مشروع OpencodeSilver ليكون بيئة عمل برمجية متكاملة تجمع عدة نماذج ذكاء اصطناعي وتتحقق من جودة وأمان الشيفرة قبل وصولها للإنتاج.',
+        about_p2: 'أعمل عبر كامل دورة حياة البرمجيات: التخطيط المعماري، تصميم الواجهات المتجاوبة، بناء الخوادم وقواعد البيانات، تطوير تطبيقات سطح المكتب والجوال، وتأمين البنية التحتية والأتمتة.',
+        p1_t: 'معمارية نظيفة وقابلة للتوسّع',
+        p1_d: 'تنظيم Monorepo، كود معياري، واختبارات دقيقة.',
+        p2_t: 'أمان استباقي للشيفرة',
+        p2_d: 'تحليل AST ورصد الثغرات وتسريبات المفاتيح مبكراً.',
+        p3_t: 'تجربة مستخدم متقنة',
+        p3_d: 'واجهات عصرية وسلسة تدعم RTL وLTR باحترافية.',
+        p4_t: 'ابتكار في الذكاء الاصطناعي',
+        p4_d: 'وكلاء مستقلون وتوافق متعدد النماذج لإنتاج أعلى دقة.',
+        specs_title: 'جميع التخصصات في عالم البرمجة',
+        specs_sub: 'منظومة شاملة من المهارات الهندسية مرتّبة حسب المجال، مع إمكانية التصفية السريعة.',
+        f_all: 'الكل (8)',
+        f_ai: 'الذكاء الاصطناعي',
+        f_web: 'الويب والواجهات',
+        f_systems: 'الأنظمة والمنصات',
+        f_security: 'الأمن والسحابة',
+        s1_t: 'الذكاء الاصطناعي والوكلاء المستقلون',
+        s1_d: 'تصميم محركات التوافق متعدد النماذج، تنسيق المهام الذاتي، تكامل MCP، ومعالجة اللغة العربية (NLP & BiDi).',
+        s2_t: 'تطوير الواجهات الأمامية وUI/UX',
+        s2_d: 'بناء واجهات سريعة وأنظمة تصميم متماسكة بتجربة استخدام فائقة ودعم كامل للغتين العربية والإنجليزية.',
+        s3_t: 'الأنظمة الخلفية وقواعد البيانات',
+        s3_d: 'تطوير واجهات REST وWebSockets عالية الأداء، وهندسة قواعد بيانات علائقية وغير علائقية قابلة للتوسّع.',
+        s4_t: 'تطوير تطبيقات الجوال',
+        s4_d: 'تطبيقات Android وiOS عابرة للمنصات مع مزامنة لحظية وإشعارات فورية وتطبيقات ويب تقدمية (PWA).',
+        s5_t: 'تطبيقات سطح المكتب وإضافات IDE',
+        s5_d: 'بناء تطبيقات Electron لـ Windows وmacOS وLinux، وإضافات VS Code وأدوات CLI الاحترافية.',
+        s6_t: 'الأمن السيبراني وتحليل الشيفرة (AST)',
+        s6_d: 'فحص دلالي فوري للتغييرات، كشف تسريبات المفاتيح والاعتمادات، وتحليل نطاق التأثير الأمني قبل النشر.',
+        s7_t: 'السحابة والأتمتة وDevOps',
+        s7_d: 'بناء خطوط التكامل والنشر المستمر (CI/CD)، الحاويات، أتمتة سير العمل عبر n8n، وإدارة الخوادم.',
+        s8_t: 'هندسة البرمجيات والاختبارات',
+        s8_d: 'هيكلة المستودعات الموحّدة (Monorepos)، كتابة اختبارات الوحدات والتكامل، وتحسين الأداء والتوثيق.',
+        flag_title: 'OpencodeSilver — المشروع الرائد',
+        flag_desc: 'بيئة عمل برمجية مستقلة مدعومة بمحرك Silver Intelligence Engine تمنح المطورين تحكماً كاملاً بالوكلاء الذكية عبر جميع المنصات.',
+        flag_l1: 'تنفيذ متوازٍ ومقارنة ذكية بين عدة نماذج AI في وقت واحد (Multi-Model Consensus).',
+        flag_l2: 'فحص أمني فوري للشيفرة (AST Inspector) لمنع تسريب الأسرار والأخطاء الحرجة.',
+        flag_l3: 'تعمل بسلاسة على سطح المكتب والويب وVS Code والجوال مع دعم عربي أصيل.',
+        flag_btn: 'استعراض OpencodeSilver على GitHub',
+        footer_copy: 'صُمّم بعناية ليعكس هوية أحمد (GEMTM) — OpencodeSilver'
+      },
+      en: {
+        nav_about: 'About',
+        nav_specs: 'Specializations',
+        nav_flagship: 'Flagship',
+        nav_github: 'GitHub Profile',
+        hero_title: 'Ahmed (GEMTM) — Full-Spectrum Software & Autonomous AI Architect',
+        hero_lead: 'Creator of OpencodeSilver. I design and build end-to-end systems across every programming discipline: autonomous AI agents, AST security analysis, web, desktop, mobile, and developer extensions.',
+        cta_visit: 'Explore GitHub Repositories',
+        cta_explore: 'Browse Specializations',
+        stat_domains: 'Core Engineering Domains',
+        stat_platforms: 'Surfaces: Web, Desktop, Mobile, VS Code',
+        stat_bidi: 'Native Arabic & English BiDi',
+        banner_note: 'Signature Story Banner — Click to view full size',
+        about_title: 'My Story & Engineering Identity',
+        about_sub: 'An architectural mindset uniting autonomous intelligence with craft-level digital design.',
+        about_p1: 'I believe software engineering is more than writing lines of code — it is crafting reliable, intelligent systems that multiply human capability. From that vision, OpencodeSilver was born as an autonomous coding workspace combining multi-model reasoning with real-time security verification.',
+        about_p2: 'I operate across the entire software lifecycle: system architecture, responsive UI/UX, scalable backend APIs, cross-platform desktop and mobile apps, and automated cloud infrastructure.',
+        p1_t: 'Clean, Scalable Architecture',
+        p1_d: 'Unified Monorepo workflows, modular design, and reliable tests.',
+        p2_t: 'Proactive Code Security',
+        p2_d: 'Semantic AST inspection and early secret-leak prevention.',
+        p3_t: 'Refined User Experience',
+        p3_d: 'Modern, fluid interfaces with first-class RTL & LTR support.',
+        p4_t: 'Autonomous AI Innovation',
+        p4_d: 'Multi-model consensus engines built for precision and speed.',
+        specs_title: 'All Programming Specializations',
+        specs_sub: 'A complete spectrum of engineering disciplines organized cleanly with instant filtering.',
+        f_all: 'All (8)',
+        f_ai: 'AI & Architecture',
+        f_web: 'Web & Backend',
+        f_systems: 'Desktop & Mobile',
+        f_security: 'Security & Cloud',
+        s1_t: 'AI & Autonomous Agents',
+        s1_d: 'Multi-model consensus engines, autonomous orchestration, MCP integrations, and Arabic NLP/BiDi.',
+        s2_t: 'Frontend & UI/UX Engineering',
+        s2_d: 'High-craft interfaces, cohesive design systems, accessibility, and native RTL/LTR layouts.',
+        s3_t: 'Backend, APIs & Databases',
+        s3_d: 'High-throughput REST and WebSocket services backed by resilient relational and cache layers.',
+        s4_t: 'Mobile App Development',
+        s4_d: 'Cross-platform Android and iOS experiences with real-time sync, push notifications, and PWA.',
+        s5_t: 'Desktop & IDE Extensions',
+        s5_d: 'Cross-OS Electron apps for Windows, macOS, and Linux alongside VS Code extensions and CLIs.',
+        s6_t: 'Cybersecurity & AST Analysis',
+        s6_d: 'Real-time semantic diff auditing, credential leak detection, and blast-radius protection.',
+        s7_t: 'Cloud, DevOps & Automation',
+        s7_d: 'CI/CD pipelines, Docker containerization, n8n workflow automation, and encrypted relays.',
+        s8_t: 'Software Architecture & QA',
+        s8_d: 'Monorepo architecture, automated unit/integration testing, profiling, and clean SDK design.',
+        flag_title: 'OpencodeSilver — Flagship Creation',
+        flag_desc: 'An autonomous AI coding workspace powered by the Silver Intelligence Engine, unifying desktop, web, VS Code, and mobile workflows.',
+        flag_l1: 'Parallel multi-model execution and mathematical consensus synthesis.',
+        flag_l2: 'Real-time AST Security Inspector to catch leaks and regressions early.',
+        flag_l3: 'Unified experience across Desktop, Web, VS Code, and Mobile with native Arabic support.',
+        flag_btn: 'View OpencodeSilver on GitHub',
+        footer_copy: 'Crafted with precision for Ahmed (GEMTM) — OpencodeSilver'
+      }
+    };
+
+    let currentLang = 'ar';
+    const langToggle = document.getElementById('lang-toggle');
+    langToggle.addEventListener('click', () => {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      langToggle.textContent = currentLang === 'ar' ? 'EN' : 'AR';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (translations[currentLang][key]) {
+          el.textContent = translations[currentLang][key];
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,214 +1,178 @@
+<!-- =========================================================================
+     OpencodeSilver — GitHub Profile README
+     Created for Ahmed (GEMTM) · https://github.com/OpencodeSilver
+     ========================================================================= -->
+
+<div align="center">
+
+<!-- Animated Wave Header -->
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:07090F,45:111B33,100:38BDF8&height=180&section=header&text=OpencodeSilver&fontSize=56&fontColor=E6EDF7&animation=fadeIn&fontAlignY=38&desc=Ahmed%20(GEMTM)%20%E2%80%A2%20Software%20Architect%20%26%20Autonomous%20AI%20Builder&descAlignY=62&descSize=16" width="100%" alt="OpencodeSilver Header" />
+
+<!-- Custom Story Banner Image -->
 <p align="center">
-  <img src="assets/logo.png" width="128" height="128" alt="OpencodeSilver Logo" style="border-radius: 24px;" />
+  <img src="github-profile/hero-banner.jpg" width="100%" alt="OpencodeSilver — Ahmed (GEMTM) Story Banner" />
 </p>
 
-<h1 align="center">OpencodeSilver</h1>
-
-<p align="center">
-  <strong>Autonomous AI Coding Workspace for Desktop, Web, VS Code, and Mobile.</strong><br />
-  <em>Created, programmed, and maintained by <strong>Ahmed (GEMTM)</strong>.</em>
-</p>
-
----
-
-## Overview
-
-**OpencodeSilver** is an advanced autonomous AI coding workspace and intelligence platform architected and developed by **Ahmed (GEMTM)**. Powered by the proprietary **Silver Intelligence Engine** (`@opencodesilver/core`), OpencodeSilver provides software engineers and development teams with full visibility, multi-model consensus, automated AST security inspections, and complete governance over autonomous coding agents.
-
----
-
-## ⚡ The Silver Intelligence Engine (`@opencodesilver/core`)
-
-At the heart of OpencodeSilver lies the **Silver Intelligence Engine**, a proprietary suite of autonomous systems designed by Ahmed (GEMTM) to bring enterprise-grade reasoning, multi-model consensus, and security to modern AI-driven software development:
-
-- 🎯 **Silver Mission Orchestrator:** Autonomously plans and decomposes complex multi-phase software goals into structured milestones with state checkpoints, rollbacks, and persistent mission recovery in `OPENCODESILVER_DATA_DIR`.
-- ⚖️ **Multi-Model Consensus Matrix:** Executes coding tasks across multiple models in parallel (dynamically populated from your active provider catalog and settings), scoring and synthesizing the optimal AST implementation using mathematical consensus, type check, test results, and lint metrics.
-- 🛡️ **AST Security & Blast Radius Inspector:** Real-time semantic diff analysis that proactively detects credential leaks (AWS, Anthropic, OpenAI, GitHub PATs, JWTs, PEM private keys), security regressions, and cross-file blast radius impact before changes touch production.
-- 🔌 **Claude Code Headless Bridge:** Native integration connecting the OpencodeSilver terminal with a locally installed Anthropic Claude Code CLI using your existing authenticated account, featuring live cost tracking (`total_cost_usd`) and session resumption.
-- 🌐 **Native Arabic NLP & BiDi Engine:** Full Unicode Bidirectional Algorithm (UBA) support, intelligent Alef normalization, and native right-to-left UI alignment for seamless Arabic developer workflows.
-
----
-
-## Workspace Previews
-
-<p align="center">
-  <img src="assets/desktop-app.png" width="100%" alt="OpencodeSilver Desktop Workspace" style="border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.4);" />
-</p>
-<p align="center">
-  <em>OpencodeSilver Desktop — Full-featured workspace with prompt composer, model selector, RTL localization, and context controls.</em>
-</p>
+<!-- Dynamic Typing Subtitle -->
+<a href="https://github.com/OpencodeSilver">
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&duration=3200&pause=900&color=38BDF8&center=true&vCenter=true&width=780&lines=Architecting+Autonomous+AI+Systems+%26+Multi-Model+Engines;Full-Stack+Engineering+%E2%80%A2+Web%2C+Desktop%2C+Mobile+%26+VS+Code;AST+Security+Analysis+%26+Native+Arabic%2FBiDi+Experiences;Creator+of+OpencodeSilver+%E2%80%94+Built+with+Precision+%26+Vision" alt="Typing SVG" />
+</a>
 
 <br />
 
+<!-- Profile Quick Badges -->
 <p align="center">
-  <img src="assets/skills-marketplace.png" width="100%" alt="OpencodeSilver Customization & Extensions Catalog" style="border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.4);" />
+  <a href="https://github.com/OpencodeSilver">
+    <img src="https://img.shields.io/badge/GitHub-OpencodeSilver-0E1525?style=for-the-badge&logo=github&logoColor=38BDF8" alt="GitHub" />
+  </a>
+  <a href="docs/OPENCODESILVER_README.md">
+    <img src="https://img.shields.io/badge/Flagship_Docs-OpencodeSilver_Workspace-0E1525?style=for-the-badge&logo=sparkles&logoColor=E2E8F0" alt="Flagship Project Docs" />
+  </a>
+  <img src="https://komarev.com/ghpvc/?username=OpencodeSilver&label=PROFILE+VIEWS&color=0EA5E9&style=for-the-badge" alt="Profile Views" />
 </p>
-<p align="center">
-  <em>Skills & Extensions Marketplace — Integrated hub for discovering and installing AI agent toolkits, providers, and community extensions.</em>
-</p>
+
+</div>
 
 ---
 
-## Core Capabilities
+## 🧭 نبذة عني | About Me
 
-### 1. Multi-Model Parallel Runs and Fusion
-Dispatch the same prompt or coding task across up to five different models simultaneously using isolated Git worktrees. Compare implementation approaches side by side, benchmark accuracy, and synthesize the best parts into a single solution.
+<div dir="rtl" align="right">
 
-### 2. Interactive Changes Walkthrough
-Transforms large code diffs into structured, step-by-step walkthroughs. Related changes are grouped logically with architecture explanations and impact analysis before any changes are written to disk.
+مرحباً! أنا **أحمد (GEMTM)**، مؤسس ومطوّر **OpencodeSilver** — مهندس برمجيات ومعماري أنظمة ذكاء اصطناعي شغوف ببناء أدوات وتطبيقات تغيّر طريقة عمل المطورين والمستخدمين.
 
-### 3. Continuous Session Goals
-Define mission goals for any session. OpencodeSilver evaluates progress after each step and keeps guiding the agent until completion. Background agents continue running even when the application window is closed.
+أجمع بين **الهندسة المعمارية الدقيقة** و**جماليات التصميم الحديثة**، مع خبرة شاملة تمتد عبر جميع تخصصات البرمجة: من أنظمة الوكلاء الذكية (Autonomous AI Agents) ومحركات التوافق متعدد النماذج، إلى تطبيقات الويب وسطح المكتب والجوال وإضافات المحررات والأمن السيبراني وتحليل الشيفرة البرمجية.
 
-### 4. Cross-Platform Surfaces
-Work seamlessly across multiple environments with real-time state synchronization:
-- **Desktop (Windows, macOS, Linux):** Native Electron runtime with local CLI integration, system notifications, and multi-window workflows.
-- **Web and PWA:** Remote browser access with installable offline capabilities.
-- **VS Code Extension:** Integrated sidebar chat, right-click code transformations, and in-editor diff reviews.
-- **Mobile (iOS and Android):** On-the-go progress monitoring, terminal access, and push notifications on task completion.
+</div>
 
-### 5. Private Relay Connection
-Connect remote workstations and mobile devices using end-to-end encrypted private relays with one-click QR code pairing. No public ports or complex firewall configurations required.
-
-### 6. Full Native Arabic and English Localization
-Built from the ground up with native right-to-left (RTL) and left-to-right (LTR) bidirectional layout support, complete Arabic translation across all settings and dialogues, and smart prompt handling.
-
----
-
-## Monorepo Architecture
-
-The workspace is organized as a unified Bun monorepo:
-
-```text
-OpencodeSilver/
-├── packages/
-│   ├── core/        # Silver Intelligence Engine: Mission Orchestrator, Consensus Matrix, Inspector & Claude Bridge
-│   ├── electron/    # Desktop application shell and native OS integrations
-│   ├── web/         # Web server, REST API, WebSocket transport, and CLI entrypoint
-│   ├── ui/          # Shared React/Tailwind user interface and design system
-│   ├── vscode/      # Visual Studio Code extension
-│   ├── mobile/      # iOS and Android Capacitor wrapper
-│   ├── sdk/         # Extensions contract, manifest parser, and iframe host bridge
-│   ├── extensions/  # Built-in extensions and tools registry
-│   └── docs/        # Documentation source
-└── scripts/         # Development, test, and release automation scripts
+```typescript
+const ahmed = {
+  alias: "GEMTM",
+  brand: "OpencodeSilver",
+  role: "Software Architect & Autonomous AI Systems Engineer",
+  flagship: "OpencodeSilver — Desktop, Web, VS Code & Mobile AI Workspace",
+  focus: [
+    "Autonomous AI Agents & Multi-Model Consensus",
+    "Full-Stack TypeScript / React / Bun / Node.js / Python",
+    "AST Security Inspection & Clean Architecture",
+    "Cross-Platform Apps (Electron, Flutter, Capacitor, VS Code)",
+    "Native Arabic NLP & Bidirectional (RTL/LTR) Design Systems",
+  ],
+  philosophy: "Build with clarity, engineer for scale, design with soul.",
+};
 ```
 
 ---
 
-## Quickstart
+## 🚀 التخصصات البرمجية الشاملة | Programming Specializations
 
-### Prerequisites
-- [Bun](https://bun.sh) (v1.4.0 or later)
-- [Node.js](https://nodejs.org) (v22.0.0 or later)
-- [OpenCode CLI](https://opencode.ai)
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/OpencodeSilver/OpencodeSilver.git
-cd OpencodeSilver
-```
-
-### 2. Install dependencies
-```bash
-bun install
-```
-
-### 3. Start local development
-```bash
-bun run dev
-```
-This boots both the backend API server and the front-end interface with Hot Module Replacement (HMR).
-
----
-
-## Build Targets
-
-### Build Web and UI
-```bash
-bun run build:web
-bun run build:ui
-```
-
-### Package Desktop App (Windows / macOS / Linux)
-```bash
-bun run electron:build
-```
-
-### Package VS Code Extension (`.vsix`)
-```bash
-bun run --cwd packages/vscode package
-```
-
-### Run Tests and Quality Checks
-```bash
-# Type check across all packages
-bun run type-check
-
-# Run unit tests
-bun run test
-
-# Code linting
-bun run lint
-```
-
----
-
-## Configuration
-
-OpencodeSilver supports configuration through environment variables or local files:
-
-| Variable | Default | Purpose |
-| :--- | :--- | :--- |
-| `OPENCODESILVER_PORT` | `3001` | Port for the backend API server |
-| `OPENCODESILVER_DATA_DIR` | `~/.config/opencodesilver` | Application state and session database directory |
-| `OPENCODESILVER_RELAY_HOST` | `off` | Hostname for private relay pairing |
-| `OPENCODE_BINARY` | Auto-detected | Path to the local OpenCode binary |
-
----
-
-## Troubleshooting & Diagnostics
-
-### Application Logs
-OpencodeSilver automatically maintains diagnostic logs with size capping and automatic rotation (up to 3 archive files of 5MB each):
-- **Windows:** `%APPDATA%\opencodesilver\logs\main.log`
-- **macOS:** `~/Library/Logs/OpencodeSilver/main.log`
-- **Linux:** `~/.config/opencodesilver/logs/main.log`
-
-You can also quickly access your logs and system diagnostics via **Help → Open Log File** or **Help → Copy System Info** in the application menu.
-
-### Handling `FreeTierError`
-If you encounter a `FreeTierError` while generating responses, the bundled free tier quota has been reached. You can immediately continue using OpencodeSilver by configuring your own API key:
-1. Open **Settings** (`Ctrl+,` on Windows/Linux, `Cmd+,` on macOS).
-2. Navigate to **Providers**.
-3. Select your preferred provider (such as OpenRouter, Anthropic, DeepSeek, or OpenAI) and enter your API key.
-
-### Automatic Updates
-Automatic desktop updates check for releases via GitHub. A public GitHub Release must exist and include the update metadata and installers for each platform:
-- **Windows:** `latest.yml`, the `.exe` installer and its `.blockmap`
-- **macOS:** `latest-mac.yml` and the `.zip` (plus `.dmg` for first installs)
-- **Linux:** `latest-linux.yml` (`latest-linux-arm64.yml` on ARM) and the `.AppImage`
-
-Until a release is published, or while the machine is offline, the update check is skipped quietly (one `info`/`warn` line in the log, no error dialog).
-
-### Platform Notes
-- **Windows:** Windows 10 or later (x64 / ARM64). If SmartScreen warns about an unsigned build, choose *More info → Run anyway*. The installer closes a running copy (including the tray icon) before updating.
-- **macOS:** macOS 12 or later (Apple Silicon and Intel builds). Unsigned builds need *right-click → Open* the first time.
-- **Linux:** x64 / ARM64. The AppImage needs FUSE 2 (`libfuse2` on Ubuntu 22.04+); run `chmod +x OpencodeSilver-*.AppImage` before launching. A `.tar.gz` build is provided for systems without FUSE.
-- **Building from source on Windows:** use Bun's own shell (`bun run …`) from PowerShell or cmd. The repository's `.gitattributes` keeps shell scripts LF-only, so a fresh clone works without changing `core.autocrlf`.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🤖 AI &amp; Autonomous Agents</h3>
+      <p>هندسة الوكلاء المستقلين، التوافق متعدد النماذج (Multi-Model Consensus)، بروتوكول MCP، ومعالجة اللغات الطبيعية العربية (BiDi/NLP).</p>
+      <p>
+        <img src="https://img.shields.io/badge/AI_Agents-0E1525?style=flat-square&logo=openai&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/Claude_&_Gemini-0E1525?style=flat-square&logo=anthropic&logoColor=E2E8F0" />
+        <img src="https://img.shields.io/badge/MCP-0E1525?style=flat-square&logo=probot&logoColor=818CF8" />
+        <img src="https://img.shields.io/badge/Python-0E1525?style=flat-square&logo=python&logoColor=38BDF8" />
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🎨 Frontend &amp; UI/UX Systems</h3>
+      <p>تصميم واجهات عالية الدقة، أنظمة تصميم (Design Systems)، دعم أصيل لـ RTL/LTR، ورسوميات تفاعلية حديثة.</p>
+      <p>
+        <img src="https://img.shields.io/badge/TypeScript-0E1525?style=flat-square&logo=typescript&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/React-0E1525?style=flat-square&logo=react&logoColor=61DAFB" />
+        <img src="https://img.shields.io/badge/Next.js-0E1525?style=flat-square&logo=nextdotjs&logoColor=FFFFFF" />
+        <img src="https://img.shields.io/badge/Tailwind_CSS-0E1525?style=flat-square&logo=tailwindcss&logoColor=38BDF8" />
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>⚙️ Backend, APIs &amp; Databases</h3>
+      <p>بناء خوادم سريعة، واجهات REST وWebSockets، وقواعد بيانات موثوقة عالية الأداء.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Bun-0E1525?style=flat-square&logo=bun&logoColor=FBF0DF" />
+        <img src="https://img.shields.io/badge/Node.js-0E1525?style=flat-square&logo=nodedotjs&logoColor=68A063" />
+        <img src="https://img.shields.io/badge/PostgreSQL-0E1525?style=flat-square&logo=postgresql&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/Prisma-0E1525?style=flat-square&logo=prisma&logoColor=E2E8F0" />
+        <img src="https://img.shields.io/badge/Redis-0E1525?style=flat-square&logo=redis&logoColor=EF4444" />
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📱 Mobile &amp; Cross-Platform</h3>
+      <p>تطبيقات جوال سلسة لأنظمة Android وiOS مع مزامنة فورية وإشعارات وتجربة PWA.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Flutter-0E1525?style=flat-square&logo=flutter&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/Capacitor-0E1525?style=flat-square&logo=capacitor&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/Android-0E1525?style=flat-square&logo=android&logoColor=3DDC84" />
+        <img src="https://img.shields.io/badge/iOS-0E1525?style=flat-square&logo=apple&logoColor=E2E8F0" />
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🖥️ Desktop, CLI &amp; IDE Extensions</h3>
+      <p>تطبيقات سطح مكتب (Windows / macOS / Linux)، إضافات VS Code، وأدوات سطر الأوامر.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Electron-0E1525?style=flat-square&logo=electron&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/VS_Code_API-0E1525?style=flat-square&logo=visualstudiocode&logoColor=007ACC" />
+        <img src="https://img.shields.io/badge/Monorepo_SDK-0E1525?style=flat-square&logo=turborepo&logoColor=E2E8F0" />
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🛡️ Security, AST &amp; Cloud DevOps</h3>
+      <p>فحص الشيفرة الدلالي (AST)، حماية الأسرار، التشفير، الحاويات، والأتمتة المستمرة (CI/CD &amp; n8n).</p>
+      <p>
+        <img src="https://img.shields.io/badge/AST_Security-0E1525?style=flat-square&logo=OWASP&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/Docker-0E1525?style=flat-square&logo=docker&logoColor=2496ED" />
+        <img src="https://img.shields.io/badge/GitHub_Actions-0E1525?style=flat-square&logo=githubactions&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/n8n-0E1525?style=flat-square&logo=n8n&logoColor=EA4B71" />
+      </p>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Author & Maintainer
+## ⚡ المشروع الرائد | Flagship Creation
 
-- **Creator & Lead Architect:** [Ahmed (GEMTM)](https://github.com/OpencodeSilver/OpencodeSilver)
-- **Email / Contact:** Available via repository discussions and issues.
+<div align="center">
+  <a href="https://github.com/OpencodeSilver/OpencodeSilver">
+    <img src="https://github-readme-stats.vercel.app/api/pin/?username=OpencodeSilver&repo=OpencodeSilver&bg_color=0B1120&title_color=38BDF8&text_color=CBD5E1&icon_color=818CF8&border_color=1E293B&border_radius=12" alt="OpencodeSilver Repo Card" />
+  </a>
+</div>
+
+> **OpencodeSilver** — بيئة عمل برمجية مستقلة مدعومة بمحرك **Silver Intelligence Engine (`@opencodesilver/core`)** تجمع بين التوافق متعدد النماذج، وفحص الأمان الدلالي (AST)، والجسر المباشر للوكلاء، والعمل عبر سطح المكتب والويب وVS Code والجوال مع دعم عربي كامل.
+>
+> 📖 **توثيق المشروع الكامل:** [OPENCODESILVER_README.md](docs/OPENCODESILVER_README.md) · 🌐 **الواجهة التفاعلية:** [github-profile/index.html](github-profile/index.html)
 
 ---
 
-## License & Intellectual Property
+## 📊 إحصائيات النشاط | GitHub Analytics
 
-OpencodeSilver is licensed under the **OpencodeSilver Proprietary Software License (OSSL-1.0)**.  
-Copyright (c) 2026 **Ahmed (GEMTM)**. All rights reserved.
+<div align="center">
+  <img height="175" src="https://github-readme-stats.vercel.app/api?username=OpencodeSilver&show_icons=true&bg_color=0B1120&title_color=38BDF8&text_color=CBD5E1&icon_color=818CF8&border_color=1E293B&border_radius=12" alt="OpencodeSilver GitHub Stats" />
+  <img height="175" src="https://github-readme-stats.vercel.app/api/top-langs/?username=OpencodeSilver&layout=compact&bg_color=0B1120&title_color=38BDF8&text_color=CBD5E1&border_color=1E293B&border_radius=12" alt="Top Languages" />
+</div>
 
-See the [LICENSE](LICENSE) file for complete terms, conditions, and commercial licensing guidelines.
+<br />
+
+<div align="center">
+  <img src="https://streak-stats.demolab.com?user=OpencodeSilver&background=0B1120&border=1E293B&stroke=1E293B&ring=38BDF8&fire=38BDF8&currStreakNum=E6EDF7&sideNums=E6EDF7&currStreakLabel=38BDF8&sideLabels=94A3B8&dates=64748B&border_radius=12" alt="GitHub Streak" />
+</div>
+
+<br />
+
+<div align="center">
+  <img src="https://github-readme-activity-graph.vercel.app/graph?username=OpencodeSilver&bg_color=0B1120&color=38BDF8&line=818CF8&point=E6EDF7&area=true&area_color=1E3A5F&hide_border=false&border_color=1E293B&radius=12" width="100%" alt="Activity Graph" />
+</div>
+
+---
+
+<!-- Animated Wave Footer -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:38BDF8,55:111B33,100:07090F&height=110&section=footer&text=Crafted%20with%20Precision%20by%20Ahmed%20(GEMTM)&fontSize=16&fontColor=CBD5E1&fontAlignY=72" width="100%" alt="Footer Wave" />
+</div>
