@@ -88,5 +88,51 @@ describe('Electron Desktop IPC Security & Schema Validation', () => {
 
     // Invalid SSH connect (empty id)
     expect(() => validateIpcCommand('desktop_ssh_connect', { id: '' }, true)).toThrow('Invalid arguments');
+
+    // Valid SSH status without id (fetches all instances) and with explicit id
+    expect(validateIpcCommand('desktop_ssh_status', undefined, true)).toEqual({});
+    expect(validateIpcCommand('desktop_ssh_status', {}, true)).toEqual({});
+    expect(validateIpcCommand('desktop_ssh_status', { id: 'ssh-instance-1' }, true).id).toBe('ssh-instance-1');
+    expect(() => validateIpcCommand('desktop_ssh_status', { id: 123 }, true)).toThrow('Invalid arguments');
+
+    // Valid desktop_show_app_menu with fractional HiDPI coordinates
+    const validMenu = validateIpcCommand('desktop_show_app_menu', { locale: 'ar', x: 12.5, y: 48.25 }, true);
+    expect(validMenu.x).toBe(12.5);
+    expect(validMenu.y).toBe(48.25);
+
+    // Valid desktop_set_window_theme with splash colors object
+    const validTheme = validateIpcCommand(
+      'desktop_set_window_theme',
+      {
+        themeMode: 'dark',
+        themeVariant: 'dark',
+        splash: {
+          bgLight: '#fdfcfa',
+          fgLight: '#393a34',
+          bgDark: '#120f0e',
+          fgDark: '#c9c5ba',
+        },
+      },
+      false,
+    );
+    expect(validTheme.themeMode).toBe('dark');
+    expect(validTheme.splash).toEqual({
+      bgLight: '#fdfcfa',
+      fgLight: '#393a34',
+      bgDark: '#120f0e',
+      fgDark: '#c9c5ba',
+    });
+
+    // Valid desktop_set_window_theme without splash or with null splash
+    expect(() => validateIpcCommand('desktop_set_window_theme', { themeMode: 'system' }, false)).not.toThrow();
+    expect(() => validateIpcCommand('desktop_set_window_theme', { themeMode: 'light', splash: null }, false)).not.toThrow();
+
+    // Invalid desktop_set_window_theme splash payload
+    expect(() => validateIpcCommand('desktop_set_window_theme', { themeMode: 'dark', splash: true }, false)).toThrow(
+      'Invalid arguments',
+    );
+    expect(() => validateIpcCommand('desktop_set_window_theme', { splash: { bgLight: 123 } }, false)).toThrow(
+      'Invalid arguments',
+    );
   });
 });

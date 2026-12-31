@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveBunExecutable } from '../../../scripts/lib/bun-executable.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -84,10 +85,8 @@ function ensureElectronInstalled() {
 
 function runProcess(command, args, options = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
-      cwd: repoRoot,
-      env: { ...process.env, OPENCODESILVER_ELECTRON_DEV: '1' },
-      stdio: 'inherit',
+    const child = spawnProcess(command, args, {
+      detached: false,
       ...options,
     });
     child.on('error', reject);
@@ -221,10 +220,11 @@ async function main() {
   let hmrUiPort = '';
 
   ensureElectronInstalled();
+  const bunExecutable = resolveBunExecutable();
   const bundledOpenCodeCliEnv = resolveBundledOpenCodeCliEnv();
 
   if (useBundledUi) {
-    await runProcess('bun', ['run', '--cwd', 'packages/electron', 'build:web-assets']);
+    await runProcess(bunExecutable, ['run', '--cwd', 'packages/electron', 'build:web-assets']);
   } else {
     hmrApiPort = String(await findAvailablePort(preferredHmrApiPort));
     hmrUiPort = String(await findAvailablePort(preferredHmrUiPort));
@@ -240,7 +240,7 @@ async function main() {
     });
   }
 
-  const electron = spawnProcess('bun', ['x', 'electron', './entry.mjs'], {
+  const electron = spawnProcess(bunExecutable, ['x', 'electron', './entry.mjs'], {
     cwd: electronDir,
     env: {
       ...process.env,

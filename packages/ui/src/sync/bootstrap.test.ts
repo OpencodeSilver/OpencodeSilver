@@ -112,6 +112,32 @@ describe("bootstrapDirectory", () => {
     expect(input.store.getState().sessionStatusReady).toBeUndefined()
   })
 
+  test("retries transient null status snapshot and completes workspace initialization", async () => {
+    statuses.mockResolvedValueOnce(null).mockResolvedValueOnce({})
+    const input = inputFor()
+    const bootstrap = bootstrapDirectory(input)
+    expect(await bootstrap.sessions).toBe("complete")
+    expect(await bootstrap.environment).toBe("complete")
+    expect(statuses.mock.calls.length).toBeGreaterThanOrEqual(2)
+    expect(input.store.getState().sessionStatusReady).toBe(true)
+  })
+
+  test("seeds project ID across Windows backslash vs forward-slash path forms", async () => {
+    const input = inputFor()
+    const bootstrap = bootstrapDirectory({
+      ...input,
+      directory: "C:/Users/GEMGO",
+      global: {
+        config: {},
+        projects: [{ id: "win-proj", worktree: "C:\\Users\\GEMGO", sandboxes: [] }],
+        path: { directory: "", worktree: "", home: "C:\\Users\\GEMGO" },
+      },
+    })
+    expect(input.store.getState().project).toBe("win-proj")
+    expect(await bootstrap.sessions).toBe("complete")
+    expect(await bootstrap.environment).toBe("complete")
+  })
+
   test("optional VCS failure preserves its previous state without failing core initialization", async () => {
     vcs.mockRejectedValue(Object.assign(new Error("VCS unavailable"), { status: 400 }))
     const previous: State["vcs"] = { branch: "main" }

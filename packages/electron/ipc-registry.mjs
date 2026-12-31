@@ -48,7 +48,12 @@ export const IPC_COMMAND_SCHEMAS = {
   desktop_set_window_theme: z.object({
     themeMode: z.string().max(100).optional(),
     themeVariant: z.string().max(100).optional(),
-    splash: z.boolean().optional(),
+    splash: z.object({
+      bgLight: z.string().max(100).optional(),
+      fgLight: z.string().max(100).optional(),
+      bgDark: z.string().max(100).optional(),
+      fgDark: z.string().max(100).optional(),
+    }).passthrough().nullable().optional(),
   }).passthrough().optional().default({}),
   desktop_set_window_pinned: z.object({
     pinned: z.boolean().optional(),
@@ -69,8 +74,8 @@ export const IPC_COMMAND_SCHEMAS = {
   }).passthrough().optional().default({}),
   desktop_show_app_menu: z.object({
     locale: z.string().max(50).optional(),
-    x: z.number().int().optional(),
-    y: z.number().int().optional(),
+    x: z.number().optional(),
+    y: z.number().optional(),
   }).passthrough().optional().default({}),
   desktop_new_window: emptyArgsSchema,
   desktop_new_window_for_host: z.object({
@@ -227,8 +232,8 @@ export const IPC_COMMAND_SCHEMAS = {
     id: z.string().min(1, 'id is required').max(500),
   }).passthrough(),
   desktop_ssh_status: z.object({
-    id: z.string().min(1, 'id is required').max(500),
-  }).passthrough(),
+    id: z.string().max(500).optional(),
+  }).passthrough().optional().default({}),
   desktop_ssh_logs: z.object({
     id: z.string().min(1, 'id is required').max(500),
     limit: z.number().int().positive().max(10000).optional(),

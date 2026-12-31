@@ -854,9 +854,13 @@ const SANITIZE_CONFIG = {
 
 let sanitizeHookInstalled = false;
 
+const isAnchorElement = (node: Node): node is HTMLAnchorElement =>
+  (typeof HTMLAnchorElement !== 'undefined' && node instanceof HTMLAnchorElement) ||
+  (node.nodeType === 1 && (node as Element).tagName === 'A');
+
 const installAnchorHooks = (purifier: DOMPurifyInstance): void => {
   purifier.addHook('uponSanitizeAttribute', (node, data) => {
-    if (!(node instanceof HTMLAnchorElement) || data.attrName !== 'href') return;
+    if (!isAnchorElement(node) || data.attrName !== 'href') return;
     // DOMPurify's default URI policy strips custom application schemes
     // (obsidian://, vscode://, ...). Keep them for anchors; dangerous schemes
     // stay excluded via isAppLinkUrl and clicks go through confirmation.
@@ -869,7 +873,7 @@ const installAnchorHooks = (purifier: DOMPurifyInstance): void => {
     }
   });
   purifier.addHook('afterSanitizeAttributes', (node) => {
-    if (!(node instanceof HTMLAnchorElement)) return;
+    if (!isAnchorElement(node)) return;
     if (node.target !== '_blank') return;
     node.setAttribute('rel', 'noopener noreferrer');
   });

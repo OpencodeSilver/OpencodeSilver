@@ -2929,15 +2929,17 @@ const resolveInitialUrl = async () => {
     packagedUi: usePackagedUi,
     skipLocalServer,
   });
+  const hmrApiWaitMs = process.env.OPENCODESILVER_HMR_API_PORT ? 30_000 : 5_000;
+  const hmrUiWaitMs = process.env.OPENCODESILVER_HMR_UI_PORT ? 25_000 : 8_000;
   const localUrl = skipLocalServer
     ? null
-    : startupProbePlan.probeHmrApi && await waitForHealth(hmrApiUrl, 5_000, 100)
+    : startupProbePlan.probeHmrApi && await waitForHealth(hmrApiUrl, hmrApiWaitMs, 100)
       ? hmrApiUrl
       : await spawnLocalServer();
 
   const localUiUrl = usePackagedUi
     ? buildPackagedUiUrl('/index.html')
-    : startupProbePlan.probeHmrUi && await waitForHealth(hmrUiUrl, 8_000, 100)
+    : startupProbePlan.probeHmrUi && await waitForHealth(hmrUiUrl, hmrUiWaitMs, 100)
     ? hmrUiUrl
     : localUrl;
 

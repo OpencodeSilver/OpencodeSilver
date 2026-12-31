@@ -20,6 +20,7 @@ const TRANSIENT_MESSAGES = [
   "etimedout",
   "socket hang up",
   "opencode api unavailable",
+  "session.active failed",
   "503",
   "502",
   "terminated",

@@ -25,6 +25,20 @@ describe('retry transient classification (#2470)', () => {
     expect(attempts).toBe(3);
   });
 
+  test("normalized 'session.active failed' (null status snapshot) is retried", async () => {
+    let attempts = 0;
+    const result = await retry(
+      async () => {
+        attempts += 1;
+        if (attempts < 2) throw new Error('session.active failed');
+        return 'ok';
+      },
+      { delay: 1 },
+    );
+    expect(result).toBe('ok');
+    expect(attempts).toBe(2);
+  });
+
   test('caller-initiated abort (AbortError) is NOT retried', async () => {
     let attempts = 0;
     await expect(

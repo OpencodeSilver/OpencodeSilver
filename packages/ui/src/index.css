@@ -31,8 +31,11 @@
   color: var(--destructive);
 }
 
-/* Interface scale: the app chrome renders at 110%; the chat surface zooms
-   back to 100% so transcript text keeps its size. */
+/* Interface scale: the app chrome renders at 110%; the chat surface scales
+   its typography and column-width tokens back to 100% WITHOUT CSS `zoom`
+   (CSS `zoom` skews `getBoundingClientRect()` against CSS layout `top` /
+   `offsetHeight` / `ResizeObserver`, causing `@legendapp/list` virtualized
+   message rows to overlap when new messages are sent). */
 :root {
   --ui-scale: 110%;
   --ui-scale-factor: 1.1;
@@ -43,9 +46,15 @@ html {
 }
 
 .oc-chat-surface {
-  zoom: calc(1 / var(--ui-scale-factor, 1.1));
-  --chat-column-width: 48rem;
-  --chat-column-width-wide: 58rem;
+  font-size: calc(1rem / var(--ui-scale-factor, 1.1));
+  --chat-column-width: calc(48rem / var(--ui-scale-factor, 1.1));
+  --chat-column-width-wide: calc(58rem / var(--ui-scale-factor, 1.1));
+  --text-markdown: calc(0.875rem / var(--ui-scale-factor, 1.1));
+  --text-code: calc(0.75rem / var(--ui-scale-factor, 1.1));
+  --text-ui-header: calc(0.875rem / var(--ui-scale-factor, 1.1));
+  --text-ui-label: calc(0.84375rem / var(--ui-scale-factor, 1.1));
+  --text-meta: calc(0.8125rem / var(--ui-scale-factor, 1.1));
+  --text-micro: calc(0.8125rem / var(--ui-scale-factor, 1.1));
 }
 
 [dir="rtl"] {
@@ -2274,7 +2283,7 @@ html.desktop-runtime .markdown-content [data-opencodesilver-file-link="true"] {
   background: var(--chat-user-message-bg, var(--surface-field)) !important;
   color: var(--text-primary) !important;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
-  font-size: 0.9375rem !important;
+  font-size: calc(0.9375rem / var(--ui-scale-factor, 1.1)) !important;
   line-height: 1.75 !important;
   word-break: break-word !important;
   overflow-wrap: break-word !important;
@@ -2283,7 +2292,7 @@ html.desktop-runtime .markdown-content [data-opencodesilver-file-link="true"] {
 
 .chat-message-column .markdown-content {
   color: var(--text-primary);
-  font-size: 1rem;
+  font-size: calc(1rem / var(--ui-scale-factor, 1.1));
   line-height: 1.7;
 }
 
@@ -2363,7 +2372,7 @@ html.desktop-runtime .markdown-content [data-opencodesilver-file-link="true"] {
   border: 1px solid var(--border-soft);
   border-collapse: collapse;
   border-radius: 0.5rem;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem / var(--ui-scale-factor, 1.1));
 }
 
 .chat-message-column .markdown-content th,
@@ -2440,7 +2449,7 @@ html.desktop-runtime .markdown-content [data-opencodesilver-file-link="true"] {
   padding-inline-start: 0.875rem;
   border-inline-start: 1px solid var(--border-soft);
   color: var(--text-muted);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem / var(--ui-scale-factor, 1.1));
   line-height: 1.6;
 }
 
@@ -2530,7 +2539,7 @@ html.desktop-runtime .markdown-content [data-opencodesilver-file-link="true"] {
 
 .chat-message-column [data-component="markdown-code"] pre,
 .chat-message-column [data-component="markdown-code"] code {
-  font-size: 0.84375rem !important;
+  font-size: calc(0.84375rem / var(--ui-scale-factor, 1.1)) !important;
 }
 
 .chat-message-column :not(pre) > code,
@@ -2574,7 +2583,7 @@ html.desktop-runtime .markdown-content [data-opencodesilver-file-link="true"] {
 }
 
 [dir="ltr"] .chat-message-column [data-user-message-bubble] {
-  text-align: left !important;
+  text-align: start !important;
 }
 
 [dir="rtl"] .chat-message-column pre,

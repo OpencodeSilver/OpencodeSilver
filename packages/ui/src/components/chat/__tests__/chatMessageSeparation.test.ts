@@ -91,4 +91,27 @@ describe('Chat Message & Turn Separation', () => {
         const turnAssistantContent = readFileSync(turnAssistantPath, 'utf8');
         expect(turnAssistantContent).toContain('mt-3 md:mt-4');
     });
+
+    test('oc-chat-surface does not use CSS zoom that breaks LegendList virtualization measurements', () => {
+        const cssPath = resolve(__dirname, '../../../index.css');
+        const cssContent = readFileSync(cssPath, 'utf8');
+        const surfaceBlockMatch = cssContent.match(/\.oc-chat-surface\s*\{[^}]*\}/);
+        expect(surfaceBlockMatch).not.toBeNull();
+        const surfaceBlock = surfaceBlockMatch?.[0] ?? '';
+
+        // CSS zoom makes getBoundingClientRect().height smaller than CSS layout
+        // height (offsetHeight / borderBoxSize), causing @legendapp/list rows
+        // positioned with `top: ...px` to overlap when new messages are sent.
+        expect(surfaceBlock).not.toContain('zoom:');
+        expect(surfaceBlock).toContain('--chat-column-width: calc(48rem / var(--ui-scale-factor, 1.1));');
+        expect(cssContent).toContain('[dir="ltr"] .chat-message-column [data-user-message-bubble]');
+        expect(cssContent).toContain('text-align: start !important;');
+    });
+
+    test('FadeInOnReveal transitions only opacity and transform so layout measurement is never animated', () => {
+        const fadePath = resolve(__dirname, '../message/FadeInOnReveal.tsx');
+        const fadeContent = readFileSync(fadePath, 'utf8');
+        expect(fadeContent).toContain('transition-[opacity,transform]');
+        expect(fadeContent).not.toContain('transition-all');
+    });
 });

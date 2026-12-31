@@ -1,5 +1,6 @@
 import type { Project } from "@/lib/opencode/model"
 import { opencodeClient } from "@/lib/opencode/client"
+import { normalizePath } from "@/lib/pathNormalization"
 import { retry } from "./retry"
 import type { GlobalState, State } from "./types"
 import { runtimeFetch } from "../lib/runtime-fetch"
@@ -17,8 +18,10 @@ import {
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 function projectID(directory: string, projects: Project[]) {
+  const normalized = normalizePath(directory)
   return projects.find(
-    (project) => project.worktree === directory || project.sandboxes?.includes(directory),
+    (project) => normalizePath(project.worktree) === normalized
+      || project.sandboxes?.some((sandbox) => normalizePath(sandbox) === normalized),
   )?.id
 }
 
