@@ -7,7 +7,7 @@
 
 <!-- OpencodeSilver Program Icon -->
 <p align="center">
-  <img src="../assets/logo.png" width="128" height="128" alt="OpencodeSilver Logo" />
+  <img src="https://raw.githubusercontent.com/OpencodeSilver/OpencodeSilver/main/assets/logo.png" width="128" height="128" alt="OpencodeSilver Logo" />
 </p>
 
 <!-- Animated Wave Header -->

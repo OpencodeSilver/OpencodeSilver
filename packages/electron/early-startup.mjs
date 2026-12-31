@@ -18,7 +18,7 @@
  * window and a later main window cannot drift apart.
  */
 
-import { app, BrowserWindow, nativeTheme, protocol, screen } from 'electron';
+import { app, BrowserWindow, nativeImage, nativeTheme, protocol, screen } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -165,11 +165,51 @@ export const readThemeSource = (settingsRoot = readSettingsRoot()) => {
 
 export const getWindowIconPath = () => {
   if (process.platform !== 'win32' && process.platform !== 'linux') return undefined;
-  const iconFileName = process.platform === 'linux' ? 'icon.png' : 'icon.ico';
-  const iconPath = isDev
-    ? path.join(__dirname, 'resources', 'icons', iconFileName)
-    : path.join(process.resourcesPath, 'icons', iconFileName);
-  return fs.existsSync(iconPath) ? iconPath : undefined;
+  const candidates = process.platform === 'linux'
+    ? ['icon.png', 'app-icon.png']
+    : ['icon.ico', 'icon.png', 'app-icon.png'];
+  const baseDir = isDev
+    ? path.join(__dirname, 'resources', 'icons')
+    : path.join(process.resourcesPath, 'icons');
+  for (const iconFileName of candidates) {
+    const iconPath = path.join(baseDir, iconFileName);
+    if (fs.existsSync(iconPath)) return iconPath;
+  }
+  return undefined;
+};
+
+export const getWindowIcon = () => {
+  if (process.platform !== 'win32' && process.platform !== 'linux') return undefined;
+  const candidates = process.platform === 'linux'
+    ? ['icon.png', 'app-icon.png']
+    : ['icon.ico', 'icon.png', 'app-icon.png'];
+  const baseDir = isDev
+    ? path.join(__dirname, 'resources', 'icons')
+    : path.join(process.resourcesPath, 'icons');
+  for (const iconFileName of candidates) {
+    const iconPath = path.join(baseDir, iconFileName);
+    if (!fs.existsSync(iconPath)) continue;
+    try {
+      const img = nativeImage.createFromPath(iconPath);
+      if (img && !img.isEmpty()) return img;
+    } catch {
+      // Try next candidate
+    }
+  }
+  return getWindowIconPath();
+};
+
+export const applyWindowIcon = (browserWindow) => {
+  if (!browserWindow || browserWindow.isDestroyed()) return;
+  if (process.platform !== 'win32' && process.platform !== 'linux') return;
+  const icon = getWindowIcon();
+  if (icon && typeof browserWindow.setIcon === 'function') {
+    try {
+      browserWindow.setIcon(icon);
+    } catch {
+      // Ignore platform icon errors
+    }
+  }
 };
 
 const readWindowState = (settingsRoot = readSettingsRoot()) => {
@@ -398,7 +438,7 @@ export const buildMainWindowOptions = ({ bounds, backgroundColor, additionalArgu
     height: bounds?.height ?? DEFAULT_WINDOW_HEIGHT,
     minWidth: MIN_WINDOW_WIDTH,
     minHeight: MIN_WINDOW_HEIGHT,
-    icon: getWindowIconPath(),
+    icon: getWindowIcon(),
     show: false,
     backgroundColor,
     frame: usesFramelessChrome ? false : undefined,
@@ -495,6 +535,7 @@ export const createEarlyWindow = () => {
     backgroundColor: resolveSplashBackgroundColor(nativeTheme.themeSource, settings),
     additionalArguments: buildRendererAdditionalArguments(),
   }));
+  applyWindowIcon(browserWindow);
   recordEarlyStartupMark('electron.window.created');
   if (maximized) browserWindow.maximize();
   // Shown at once in the theme colour, so the first thing on screen appears

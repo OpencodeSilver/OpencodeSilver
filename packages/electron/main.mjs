@@ -28,6 +28,8 @@ import {
   buildRendererAdditionalArguments,
   buildStartupSplashUrl,
   getLoginItemOptions,
+  applyWindowIcon,
+  getWindowIcon,
   getWindowIconPath,
   installPackagedUiRequestHandler,
   installStartupMarkSink,
@@ -2795,7 +2797,7 @@ const createMiniChatWindow = async ({ mode, sessionId = '', directory = '', proj
     height: MINI_CHAT_WINDOW_HEIGHT,
     minWidth: MINI_CHAT_MIN_WINDOW_WIDTH,
     minHeight: MINI_CHAT_MIN_WINDOW_HEIGHT,
-    icon: getWindowIconPath(),
+    icon: getWindowIcon(),
     show: false,
     backgroundColor: resolveSplashBackgroundColor(),
     frame: usesFramelessChrome ? false : undefined,
@@ -2820,6 +2822,7 @@ const createMiniChatWindow = async ({ mode, sessionId = '', directory = '', proj
       sandbox: false,
     },
   });
+  applyWindowIcon(browserWindow);
   browserWindow.__ocLabel = nextWindowLabel();
   browserWindow.__ocRuntimeConfig = effectiveRuntimeConfig;
   browserWindow.__ocInitScript = buildInitScript(desktopLocalOrigin, state.bootOutcome, desktopApiBaseUrl, desktopClientToken, desktopRequestHeaders);
