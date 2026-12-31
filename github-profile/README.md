@@ -11,7 +11,7 @@
 </p>
 
 <!-- Animated Wave Header -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:07090F,45:111B33,100:38BDF8&height=180&section=header&text=OpencodeSilver&fontSize=56&fontColor=E6EDF7&animation=fadeIn&fontAlignY=38&desc=Ahmed%20(GEMTM)%20%E2%80%A2%20Software%20Architect%20%26%20Autonomous%20AI%20Builder&descAlignY=62&descSize=16" width="100%" alt="OpencodeSilver Header" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:07090F,45:111B33,100:38BDF8&height=180&section=header&text=OpencodeSilver&fontSize=56&fontColor=E6EDF7&animation=fadeIn&fontAlignY=38&desc=Ahmed%20(GEMTM)%20-%20Software%20Architect%20%7C%20Autonomous%20AI%20Builder&descAlignY=62&descSize=16" width="100%" alt="OpencodeSilver Header" />
 
 <!-- Custom Story Banner Image -->
 <p align="center">
