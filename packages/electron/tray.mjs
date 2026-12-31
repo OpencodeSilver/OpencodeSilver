@@ -1,4 +1,4 @@
-// Native tray/menu bar controller.
+ل// Native tray/menu bar controller.
 //
 // Surfaces a glanceable, always-visible view of OpencodeSilver's live state:
 //  1. an aggregate activity indicator (idle / busy / error+retry) in the icon
@@ -101,6 +101,15 @@ const toTemplateImage = (p) => {
       image = image.resize({
         width: LINUX_TRAY_ICON_PX,
         height: LINUX_TRAY_ICON_PX,
+        quality: 'best',
+      });
+    }
+  } else if (process.platform === 'win32') {
+    const { width, height } = image.getSize();
+    if (width > 32 || height > 32) {
+      image = image.resize({
+        width: 32,
+        height: 32,
         quality: 'best',
       });
     }
