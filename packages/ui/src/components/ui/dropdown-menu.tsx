@@ -227,9 +227,25 @@ function DropdownMenuItem({
 }
 
 function DropdownMenuRadioGroup({
+  onValueChange,
   ...props
-}: React.ComponentProps<typeof BaseMenu.RadioGroup>) {
-  return <BaseMenu.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
+}: Omit<React.ComponentProps<typeof BaseMenu.RadioGroup>, "onValueChange"> & {
+  onValueChange?: (
+    value: string,
+    eventDetails: Parameters<NonNullable<React.ComponentProps<typeof BaseMenu.RadioGroup>["onValueChange"]>>[1]
+  ) => void
+}) {
+  return (
+    <BaseMenu.RadioGroup
+      data-slot="dropdown-menu-radio-group"
+      onValueChange={
+        onValueChange
+          ? (value, eventDetails) => onValueChange(String(value), eventDetails)
+          : undefined
+      }
+      {...props}
+    />
+  )
 }
 
 function DropdownMenuRadioItem({

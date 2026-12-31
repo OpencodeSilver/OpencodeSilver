@@ -190,22 +190,30 @@ recordElectronStartupPerformance('electron.main.loaded');
 const classifyStartupDocument = (url) => String(url || '').startsWith('data:') ? 'splash' : 'application';
 
 const LOG_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-try {
-  const logPath = log.transports.file.getFile().path;
-  const logDir = path.dirname(logPath);
-  const cutoff = Date.now() - LOG_MAX_AGE_MS;
-  for (const entry of fs.readdirSync(logDir)) {
-    const candidate = path.join(logDir, entry);
+// Defer old log pruning off the synchronous startup critical path.
+setTimeout(() => {
+  void (async () => {
     try {
-      const info = fs.statSync(candidate);
-      if (info.isFile() && info.mtimeMs < cutoff) {
-        fs.unlinkSync(candidate);
-      }
+      const logPath = log.transports.file.getFile().path;
+      const logDir = path.dirname(logPath);
+      const cutoff = Date.now() - LOG_MAX_AGE_MS;
+      const entries = await fsp.readdir(logDir);
+      await Promise.all(
+        entries.map(async (entry) => {
+          const candidate = path.join(logDir, entry);
+          try {
+            const info = await fsp.stat(candidate);
+            if (info.isFile() && info.mtimeMs < cutoff) {
+              await fsp.unlink(candidate);
+            }
+          } catch {
+          }
+        }),
+      );
     } catch {
     }
-  }
-} catch {
-}
+  })();
+}, 5_000).unref();
 
 try {
   if (!app.isDefaultProtocolClient(DEEP_LINK_PROTOCOL)) {

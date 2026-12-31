@@ -130,7 +130,7 @@ describe("bootstrapDirectory", () => {
       directory: "C:/Users/GEMGO",
       global: {
         config: {},
-        projects: [{ id: "win-proj", worktree: "C:\\Users\\GEMGO", sandboxes: [], time: { created: 1 } }],
+        projects: [{ id: "win-proj", worktree: "C:\\Users\\GEMGO", sandboxes: [], time: { created: 1, updated: 1 } }],
         path: { directory: "", worktree: "", home: "C:\\Users\\GEMGO" },
       },
     })

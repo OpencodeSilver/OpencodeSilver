@@ -22,11 +22,14 @@ import { app, BrowserWindow, nativeTheme, protocol, screen } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { createShellEnvironmentLoader } from './shell-environment.mjs';
 import { isSplashColor } from './remote-page-policy.mjs';
 import { clearAppImageArgv0FromProcessEnv } from '@opencodesilver/web/server/lib/inherited-env.js';
+
+const execFileAsync = promisify(execFile);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const isDev = process.env.OPENCODESILVER_ELECTRON_DEV === '1' || !app.isPackaged;
@@ -147,8 +150,8 @@ const readPreferencesValues = () => {
   return values;
 };
 
-export const readThemeSource = () => {
-  const settings = { ...readSettingsRoot(), ...readPreferencesValues() };
+export const readThemeSource = (settingsRoot = readSettingsRoot()) => {
+  const settings = { ...settingsRoot, ...readPreferencesValues() };
   // themeMode is the user's intent; themeVariant is only the resolved
   // concrete appearance at persist time. When mode === 'system', we must
   // follow the OS even if variant was saved as a specific value.
@@ -169,8 +172,8 @@ export const getWindowIconPath = () => {
   return fs.existsSync(iconPath) ? iconPath : undefined;
 };
 
-const readWindowState = () => {
-  const stateValue = readSettingsRoot().desktopWindowState;
+const readWindowState = (settingsRoot = readSettingsRoot()) => {
+  const stateValue = settingsRoot.desktopWindowState;
   return stateValue && typeof stateValue === 'object' ? stateValue : null;
 };
 
@@ -229,8 +232,7 @@ const readSplashColor = (settings, key, fallback) => {
   return isSplashColor(value) ? value : fallback;
 };
 
-const buildStartupSplashHtml = () => {
-  const settings = readSettingsRoot();
+const buildStartupSplashHtml = (settings = readSettingsRoot()) => {
   // Defaults match packages/web/index.html, which shows the same logo next
   // and must not look different: the renderer overwrites both from the theme.
   const splashBgLight = readSplashColor(settings, 'bgLight', SPLASH_DEFAULTS.bgLight);
@@ -337,8 +339,8 @@ const buildStartupSplashHtml = () => {
 };
 
 
-export const resolveMainWindowBounds = () => {
-  const saved = readWindowState();
+export const resolveMainWindowBounds = (settingsRoot = readSettingsRoot()) => {
+  const saved = readWindowState(settingsRoot);
   const useSaved = Boolean(saved && typeof saved.width === 'number' && typeof saved.height === 'number');
   return {
     bounds: useSaved ? clampWindowBoundsToVisibleWorkArea(saved) : null,
@@ -348,8 +350,7 @@ export const resolveMainWindowBounds = () => {
 
 // The splash background for the theme the window will open in, so the frame
 // Chromium paints before the splash never flashes a foreign colour.
-export const resolveSplashBackgroundColor = (themeSource = nativeTheme.themeSource) => {
-  const settings = readSettingsRoot();
+export const resolveSplashBackgroundColor = (themeSource = nativeTheme.themeSource, settings = readSettingsRoot()) => {
   const dark = themeSource === 'dark' || (themeSource !== 'light' && nativeTheme.shouldUseDarkColors);
   return dark
     ? readSplashColor(settings, 'bgDark', SPLASH_DEFAULTS.bgDark)
@@ -468,10 +469,10 @@ export const installPackagedUiRequestHandler = (handler) => {
   registerPackagedUiScheme();
 };
 
-export const buildStartupSplashUrl = () => (
+export const buildStartupSplashUrl = (settings) => (
   shouldUsePackagedUi()
     ? `${UI_PROTOCOL}://app${SPLASH_PATHNAME}`
-    : `data:text/html;charset=utf-8,${encodeURIComponent(buildStartupSplashHtml())}`
+    : `data:text/html;charset=utf-8,${encodeURIComponent(buildStartupSplashHtml(settings))}`
 );
 
 const EARLY_WINDOW_SHOW_WAIT_MS = 500;
@@ -485,12 +486,13 @@ export const wasEarlyWindowClosed = () => earlyWindowClosed;
 // Creates and shows the main window on the splash. Called from the entry
 // module the moment Electron is ready; `main.mjs` adopts it later.
 export const createEarlyWindow = () => {
-  nativeTheme.themeSource = readThemeSource();
+  const settings = readSettingsRoot();
+  nativeTheme.themeSource = readThemeSource(settings);
   if (shouldUsePackagedUi()) registerPackagedUiScheme();
-  const { bounds, maximized } = resolveMainWindowBounds();
+  const { bounds, maximized } = resolveMainWindowBounds(settings);
   const browserWindow = new BrowserWindow(buildMainWindowOptions({
     bounds,
-    backgroundColor: resolveSplashBackgroundColor(),
+    backgroundColor: resolveSplashBackgroundColor(nativeTheme.themeSource, settings),
     additionalArguments: buildRendererAdditionalArguments(),
   }));
   recordEarlyStartupMark('electron.window.created');
@@ -525,7 +527,7 @@ export const createEarlyWindow = () => {
     app.quit();
   });
   recordEarlyStartupMark('electron.navigation.start', { documentClass: 'splash' });
-  browserWindow.loadURL(buildStartupSplashUrl()).then(() => {
+  browserWindow.loadURL(buildStartupSplashUrl(settings)).then(() => {
     recordEarlyStartupMark('electron.navigation.ready', { documentClass: 'splash' });
   }).catch(() => {
     // The main module navigates the window to the application as soon as the
@@ -564,27 +566,33 @@ export const takeDeferredAppEvents = () => {
   return deferredAppEvents.splice(0);
 };
 
-const queryWindowsRegistryValue = (key, name) => {
-  const result = spawnSync('reg.exe', ['query', key, '/v', name], {
-    encoding: 'utf8',
-    windowsHide: true,
-    timeout: 10_000,
-  });
-  if (result.error || result.status !== 0) return '';
-  const line = String(result.stdout || '')
-    .split(/\r?\n/)
-    .map((entry) => entry.trim())
-    .find((entry) => entry.toLowerCase().startsWith(name.toLowerCase()));
-  if (!line) return '';
-  const match = line.match(/^\S+\s+REG_\S+\s+(.+)$/);
-  return match?.[1]?.trim() || '';
+const queryWindowsRegistryValue = async (key, name, signal) => {
+  try {
+    const { stdout } = await execFileAsync('reg.exe', ['query', key, '/v', name], {
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 10_000,
+      signal,
+    });
+    const line = String(stdout || '')
+      .split(/\r?\n/)
+      .map((entry) => entry.trim())
+      .find((entry) => entry.toLowerCase().startsWith(name.toLowerCase()));
+    if (!line) return '';
+    const match = line.match(/^\S+\s+REG_\S+\s+(.+)$/);
+    return match?.[1]?.trim() || '';
+  } catch {
+    return '';
+  }
 };
 
 const expandWindowsEnvRefs = (value) => String(value || '').replace(/%([^%]+)%/g, (_match, key) => process.env[key] || '');
 
-const loadWindowsEnv = () => {
-  const machinePath = queryWindowsRegistryValue('HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment', 'Path');
-  const userPath = queryWindowsRegistryValue('HKCU\\Environment', 'Path');
+const loadWindowsEnv = async () => {
+  const [machinePath, userPath] = await Promise.all([
+    queryWindowsRegistryValue('HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment', 'Path', shellEnvironmentAbort.signal),
+    queryWindowsRegistryValue('HKCU\\Environment', 'Path', shellEnvironmentAbort.signal),
+  ]);
   const homeDir = os.homedir();
   const localAppData = process.env.LOCALAPPDATA || path.join(homeDir, 'AppData', 'Local');
   const appData = process.env.APPDATA || path.join(homeDir, 'AppData', 'Roaming');
@@ -606,13 +614,12 @@ const loadWindowsEnv = () => {
 
 // Finder-launched apps on macOS inherit a minimal PATH (no /opt/homebrew, mise, asdf, etc.).
 // One shared probe that the backend awaits before it starts. The entry module
-// starts it as early as it can so the user's shell startup files run while
-// the window comes up instead of on the critical path; on Windows the loader
-// is synchronous registry reads, so it waits until the splash is on screen.
+// starts it as early as it can so shell/registry queries run asynchronously
+// while the window comes up instead of blocking the main thread.
 export const shellEnvironmentAbort = new AbortController();
 const loadShellEnv = createShellEnvironmentLoader({ loadWindowsEnv, signal: shellEnvironmentAbort.signal });
 
-export const shellEnvironmentProbeBlocksMainThread = process.platform === 'win32';
+export const shellEnvironmentProbeBlocksMainThread = false;
 
 // Clear before probing/merging so login-shell snapshots and children never
 // inherit the AppImage path as argv[0] via zsh's ARGV0 parameter (#2588).

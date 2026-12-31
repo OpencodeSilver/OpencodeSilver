@@ -251,6 +251,10 @@ export function translateWireEvent(event: OpenCodeEvent): SyncEvent[] {
     }
     case "session.deleted":
       return [{ type: "session.deleted", properties: { sessionID: event.data.sessionID } }]
+    case "session.archived":
+      return [sessionEvent(event.data.sessionID, { time: { archived: event.created, updated: event.created } })]
+    case "session.unarchived":
+      return [sessionEvent(event.data.sessionID, { time: { archived: null, updated: event.created } })]
     // No `session.created` follows a fork in 2.x; see the sync event's doc.
     case "session.forked":
       return [{ type: "session.forked", properties: { sessionID: event.data.sessionID, parentID: event.data.parentID } }]
@@ -876,7 +880,24 @@ export function translateWireEvent(event: OpenCodeEvent): SyncEvent[] {
     case "pty.deleted":
     case "pty.exited":
     case "persistent-pty.added":
+    case "persistent-pty.updated":
     case "persistent-pty.removed":
+      return []
+
+    // OpenCode 2.7+ telemetry, asset, artifact, and experimental events
+    // that do not map to sync store mutations yet.
+    case "session.step.first-token":
+    case "session.tool.durable":
+    case "session.asset.added":
+    case "session.asset.updated":
+    case "session.asset.removed":
+    case "artifact.updated":
+    case "experimental.job.updated":
+    case "experimental.push.updated":
+    case "experimental.mcp.event":
+    case "experimental.space.resync":
+    case "experimental.space.updated":
+    case "experimental.space.deleted":
       return []
     // Never framed onto the public stream in 2.0.8, so they cannot reach here
     // and are not listed above: `session.message.content.updated` (replay-only

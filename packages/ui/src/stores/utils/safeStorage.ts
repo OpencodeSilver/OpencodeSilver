@@ -109,8 +109,8 @@ const createDeferredJSONStorage = <S>(
                 }
             };
             const value = storage.getItem(name);
-            if (value instanceof Promise) {
-                return value.then(parse);
+            if (value !== null && typeof value === 'object' && 'then' in value) {
+                return Promise.resolve(value).then(parse);
             }
             return parse(value);
         },

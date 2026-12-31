@@ -101,6 +101,14 @@ export const buildBuiltInExtensions = async ({ sourceRoot = path.join(repoRoot, 
 };
 
 if (import.meta.main) {
+  if (process.env.OPENCODESILVER_SKIP_EXTENSIONS_BUILD === '1') {
+    const existingRegistry = path.join(DEFAULT_BUILTIN_ROOT, 'registry.json');
+    const hasExisting = await fs.access(existingRegistry).then(() => true, () => false);
+    if (hasExisting) {
+      console.log('Skipped built-in extensions build (already built).');
+      process.exit(0);
+    }
+  }
   const registry = await buildBuiltInExtensions();
   console.log(`Built ${registry.extensions.length} built-in extension(s).`);
 }

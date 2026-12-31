@@ -124,6 +124,16 @@ export default defineConfig(({ command }) => ({
   },
   server: {
     port: 5173,
+    watch: {
+      ignored: [
+        '**/dist/**',
+        '**/node_modules/**',
+        '**/.git/**',
+        '**/packages/electron/resources/**',
+        '**/packages/mobile/**',
+        '**/packages/vscode/**',
+      ],
+    },
     // Transform the app's module graph while the server starts, so the first
     // page load is served from memory instead of compiling ~2,500 files on demand.
     warmup: {

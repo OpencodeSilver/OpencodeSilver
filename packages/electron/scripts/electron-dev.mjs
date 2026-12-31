@@ -236,6 +236,7 @@ async function main() {
         OPENCODESILVER_HMR_UI_PORT: hmrUiPort,
         OPENCODESILVER_HMR_API_PORT: hmrApiPort,
         OPENCODESILVER_DISABLE_PWA_DEV: '1',
+        OPENCODESILVER_SKIP_EXTENSIONS_BUILD: '1',
       },
     });
   }
