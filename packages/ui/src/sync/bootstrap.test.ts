@@ -113,7 +113,8 @@ describe("bootstrapDirectory", () => {
   })
 
   test("retries transient null status snapshot and completes workspace initialization", async () => {
-    statuses.mockResolvedValueOnce(null).mockResolvedValueOnce({})
+    let calls = 0
+    statuses.mockImplementation(async () => (++calls === 1 ? null : {}))
     const input = inputFor()
     const bootstrap = bootstrapDirectory(input)
     expect(await bootstrap.sessions).toBe("complete")
@@ -129,7 +130,7 @@ describe("bootstrapDirectory", () => {
       directory: "C:/Users/GEMGO",
       global: {
         config: {},
-        projects: [{ id: "win-proj", worktree: "C:\\Users\\GEMGO", sandboxes: [] }],
+        projects: [{ id: "win-proj", worktree: "C:\\Users\\GEMGO", sandboxes: [], time: { created: 1 } }],
         path: { directory: "", worktree: "", home: "C:\\Users\\GEMGO" },
       },
     })
