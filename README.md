@@ -26,7 +26,7 @@
     <img src="https://img.shields.io/badge/GitHub-OpencodeSilver-0E1525?style=for-the-badge&logo=github&logoColor=38BDF8" alt="GitHub" />
   </a>
   <a href="docs/OPENCODESILVER_README.md">
-    <img src="https://img.shields.io/badge/Flagship_Docs-OpencodeSilver_Workspace-0E1525?style=for-the-badge&logo=sparkles&logoColor=E2E8F0" alt="Flagship Project Docs" />
+    <img src="https://img.shields.io/badge/Flagship_Docs-OpencodeSilver_Workspace-0E1525?style=for-the-badge&logo=bookstack&logoColor=38BDF8" alt="Flagship Project Docs" />
   </a>
   <img src="https://komarev.com/ghpvc/?username=OpencodeSilver&label=PROFILE+VIEWS&color=0EA5E9&style=for-the-badge" alt="Profile Views" />
 </p>
@@ -66,26 +66,32 @@ const ahmed = {
 
 ## 🚀 التخصصات البرمجية الشاملة | Programming Specializations
 
+<div align="center">
+  <img src="https://skillicons.dev/icons?i=ts,react,nextjs,tailwind,bun,nodejs,python,postgres,prisma,redis,flutter,android,apple,electron,vscode,docker,githubactions,linux&perline=9&theme=dark" alt="Tech Stack Icons" />
+</div>
+
+<br />
+
 <table>
   <tr>
     <td width="50%" valign="top">
       <h3>🤖 AI &amp; Autonomous Agents</h3>
       <p>هندسة الوكلاء المستقلين، التوافق متعدد النماذج (Multi-Model Consensus)، بروتوكول MCP، ومعالجة اللغات الطبيعية العربية (BiDi/NLP).</p>
       <p>
-        <img src="https://img.shields.io/badge/AI_Agents-0E1525?style=flat-square&logo=openai&logoColor=38BDF8" />
-        <img src="https://img.shields.io/badge/Claude_&_Gemini-0E1525?style=flat-square&logo=anthropic&logoColor=E2E8F0" />
-        <img src="https://img.shields.io/badge/MCP-0E1525?style=flat-square&logo=probot&logoColor=818CF8" />
-        <img src="https://img.shields.io/badge/Python-0E1525?style=flat-square&logo=python&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/AI_Agents-0E1525?style=flat-square&logo=googlegemini&logoColor=38BDF8" alt="AI Agents" />
+        <img src="https://img.shields.io/badge/Claude_%26_Gemini-0E1525?style=flat-square&logo=anthropic&logoColor=E2E8F0" alt="Claude and Gemini" />
+        <img src="https://img.shields.io/badge/MCP-0E1525?style=flat-square&logo=probot&logoColor=818CF8" alt="MCP" />
+        <img src="https://img.shields.io/badge/Python-0E1525?style=flat-square&logo=python&logoColor=38BDF8" alt="Python" />
       </p>
     </td>
     <td width="50%" valign="top">
       <h3>🎨 Frontend &amp; UI/UX Systems</h3>
       <p>تصميم واجهات عالية الدقة، أنظمة تصميم (Design Systems)، دعم أصيل لـ RTL/LTR، ورسوميات تفاعلية حديثة.</p>
       <p>
-        <img src="https://img.shields.io/badge/TypeScript-0E1525?style=flat-square&logo=typescript&logoColor=38BDF8" />
-        <img src="https://img.shields.io/badge/React-0E1525?style=flat-square&logo=react&logoColor=61DAFB" />
-        <img src="https://img.shields.io/badge/Next.js-0E1525?style=flat-square&logo=nextdotjs&logoColor=FFFFFF" />
-        <img src="https://img.shields.io/badge/Tailwind_CSS-0E1525?style=flat-square&logo=tailwindcss&logoColor=38BDF8" />
+        <img src="https://img.shields.io/badge/TypeScript-0E1525?style=flat-square&logo=typescript&logoColor=38BDF8" alt="TypeScript" />
+        <img src="https://img.shields.io/badge/React-0E1525?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
+        <img src="https://img.shields.io/badge/Next.js-0E1525?style=flat-square&logo=nextdotjs&logoColor=FFFFFF" alt="Next.js" />
+        <img src="https://img.shields.io/badge/Tailwind_CSS-0E1525?style=flat-square&logo=tailwindcss&logoColor=38BDF8" alt="Tailwind CSS" />
       </p>
     </td>
   </tr>
@@ -94,21 +100,21 @@ const ahmed = {
       <h3>⚙️ Backend, APIs &amp; Databases</h3>
       <p>بناء خوادم سريعة، واجهات REST وWebSockets، وقواعد بيانات موثوقة عالية الأداء.</p>
       <p>
-        <img src="https://img.shields.io/badge/Bun-0E1525?style=flat-square&logo=bun&logoColor=FBF0DF" />
-        <img src="https://img.shields.io/badge/Node.js-0E1525?style=flat-square&logo=nodedotjs&logoColor=68A063" />
-        <img src="https://img.shields.io/badge/PostgreSQL-0E1525?style=flat-square&logo=postgresql&logoColor=38BDF8" />
-        <img src="https://img.shields.io/badge/Prisma-0E1525?style=flat-square&logo=prisma&logoColor=E2E8F0" />
-        <img src="https://img.shields.io/badge/Redis-0E1525?style=flat-square&logo=redis&logoColor=EF4444" />
+        <img src="https://img.shields.io/badge/Bun-0E1525?style=flat-square&logo=bun&logoColor=FBF0DF" alt="Bun" />
+        <img src="https://img.shields.io/badge/Node.js-0E1525?style=flat-square&logo=nodedotjs&logoColor=68A063" alt="Node.js" />
+        <img src="https://img.shields.io/badge/PostgreSQL-0E1525?style=flat-square&logo=postgresql&logoColor=38BDF8" alt="PostgreSQL" />
+        <img src="https://img.shields.io/badge/Prisma-0E1525?style=flat-square&logo=prisma&logoColor=E2E8F0" alt="Prisma" />
+        <img src="https://img.shields.io/badge/Redis-0E1525?style=flat-square&logo=redis&logoColor=EF4444" alt="Redis" />
       </p>
     </td>
     <td width="50%" valign="top">
       <h3>📱 Mobile &amp; Cross-Platform</h3>
       <p>تطبيقات جوال سلسة لأنظمة Android وiOS مع مزامنة فورية وإشعارات وتجربة PWA.</p>
       <p>
-        <img src="https://img.shields.io/badge/Flutter-0E1525?style=flat-square&logo=flutter&logoColor=38BDF8" />
-        <img src="https://img.shields.io/badge/Capacitor-0E1525?style=flat-square&logo=capacitor&logoColor=38BDF8" />
-        <img src="https://img.shields.io/badge/Android-0E1525?style=flat-square&logo=android&logoColor=3DDC84" />
-        <img src="https://img.shields.io/badge/iOS-0E1525?style=flat-square&logo=apple&logoColor=E2E8F0" />
+        <img src="https://img.shields.io/badge/Flutter-0E1525?style=flat-square&logo=flutter&logoColor=38BDF8" alt="Flutter" />
+        <img src="https://img.shields.io/badge/Capacitor-0E1525?style=flat-square&logo=capacitor&logoColor=38BDF8" alt="Capacitor" />
+        <img src="https://img.shields.io/badge/Android-0E1525?style=flat-square&logo=android&logoColor=3DDC84" alt="Android" />
+        <img src="https://img.shields.io/badge/iOS-0E1525?style=flat-square&logo=apple&logoColor=E2E8F0" alt="iOS" />
       </p>
     </td>
   </tr>
@@ -117,19 +123,19 @@ const ahmed = {
       <h3>🖥️ Desktop, CLI &amp; IDE Extensions</h3>
       <p>تطبيقات سطح مكتب (Windows / macOS / Linux)، إضافات VS Code، وأدوات سطر الأوامر.</p>
       <p>
-        <img src="https://img.shields.io/badge/Electron-0E1525?style=flat-square&logo=electron&logoColor=38BDF8" />
-        <img src="https://img.shields.io/badge/VS_Code_API-0E1525?style=flat-square&logo=visualstudiocode&logoColor=007ACC" />
-        <img src="https://img.shields.io/badge/Monorepo_SDK-0E1525?style=flat-square&logo=turborepo&logoColor=E2E8F0" />
+        <img src="https://img.shields.io/badge/Electron-0E1525?style=flat-square&logo=electron&logoColor=38BDF8" alt="Electron" />
+        <img src="https://img.shields.io/badge/VS_Code_API-0E1525?style=flat-square&logo=vscodium&logoColor=38BDF8" alt="VS Code API" />
+        <img src="https://img.shields.io/badge/Monorepo_SDK-0E1525?style=flat-square&logo=turborepo&logoColor=E2E8F0" alt="Monorepo SDK" />
       </p>
     </td>
     <td width="50%" valign="top">
       <h3>🛡️ Security, AST &amp; Cloud DevOps</h3>
       <p>فحص الشيفرة الدلالي (AST)، حماية الأسرار، التشفير، الحاويات، والأتمتة المستمرة (CI/CD &amp; n8n).</p>
       <p>
-        <img src="https://img.shields.io/badge/AST_Security-0E1525?style=flat-square&logo=OWASP&logoColor=38BDF8" />
-        <img src="https://img.shields.io/badge/Docker-0E1525?style=flat-square&logo=docker&logoColor=2496ED" />
-        <img src="https://img.shields.io/badge/GitHub_Actions-0E1525?style=flat-square&logo=githubactions&logoColor=38BDF8" />
-        <img src="https://img.shields.io/badge/n8n-0E1525?style=flat-square&logo=n8n&logoColor=EA4B71" />
+        <img src="https://img.shields.io/badge/AST_Security-0E1525?style=flat-square&logo=OWASP&logoColor=38BDF8" alt="AST Security" />
+        <img src="https://img.shields.io/badge/Docker-0E1525?style=flat-square&logo=docker&logoColor=2496ED" alt="Docker" />
+        <img src="https://img.shields.io/badge/GitHub_Actions-0E1525?style=flat-square&logo=githubactions&logoColor=38BDF8" alt="GitHub Actions" />
+        <img src="https://img.shields.io/badge/n8n-0E1525?style=flat-square&logo=n8n&logoColor=EA4B71" alt="n8n" />
       </p>
     </td>
   </tr>
@@ -139,23 +145,38 @@ const ahmed = {
 
 ## ⚡ المشروع الرائد | Flagship Creation
 
-<div align="center">
-  <a href="https://github.com/OpencodeSilver/OpencodeSilver">
-    <img src="https://github-readme-stats.vercel.app/api/pin/?username=OpencodeSilver&repo=OpencodeSilver&bg_color=0B1120&title_color=38BDF8&text_color=CBD5E1&icon_color=818CF8&border_color=1E293B&border_radius=12" alt="OpencodeSilver Repo Card" />
-  </a>
-</div>
-
-> **OpencodeSilver** — بيئة عمل برمجية مستقلة مدعومة بمحرك **Silver Intelligence Engine (`@opencodesilver/core`)** تجمع بين التوافق متعدد النماذج، وفحص الأمان الدلالي (AST)، والجسر المباشر للوكلاء، والعمل عبر سطح المكتب والويب وVS Code والجوال مع دعم عربي كامل.
->
-> 📖 **توثيق المشروع الكامل:** [OPENCODESILVER_README.md](docs/OPENCODESILVER_README.md) · 🌐 **الواجهة التفاعلية:** [github-profile/index.html](github-profile/index.html)
+<table>
+  <tr>
+    <td width="100%">
+      <h3>✨ <a href="https://github.com/OpencodeSilver/OpencodeSilver">OpencodeSilver — Autonomous AI Coding Workspace</a></h3>
+      <p>
+        بيئة عمل برمجية مستقلة مدعومة بمحرك <strong>Silver Intelligence Engine (<code>@opencodesilver/core</code>)</strong> تجمع بين التوافق متعدد النماذج، وفحص الأمان الدلالي (<code>AST</code>)، والجسر المباشر للوكلاء، والعمل عبر سطح المكتب والويب و<code>VS Code</code> والجوال مع دعم عربي كامل.
+      </p>
+      <p>
+        <a href="docs/OPENCODESILVER_README.md">
+          <img src="https://img.shields.io/badge/📖_توثيق_المشروع_الكامل-OPENCODESILVER__README-0E1525?style=flat-square&logo=bookstack&logoColor=38BDF8" alt="Full Docs" />
+        </a>
+        <a href="github-profile/index.html">
+          <img src="https://img.shields.io/badge/🌐_الواجهة_التفاعلية-Portfolio_HTML-0E1525?style=flat-square&logo=html5&logoColor=38BDF8" alt="Interactive Portfolio" />
+        </a>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## 📊 إحصائيات النشاط | GitHub Analytics
 
 <div align="center">
-  <img height="175" src="https://github-readme-stats.vercel.app/api?username=OpencodeSilver&show_icons=true&bg_color=0B1120&title_color=38BDF8&text_color=CBD5E1&icon_color=818CF8&border_color=1E293B&border_radius=12" alt="OpencodeSilver GitHub Stats" />
-  <img height="175" src="https://github-readme-stats.vercel.app/api/top-langs/?username=OpencodeSilver&layout=compact&bg_color=0B1120&title_color=38BDF8&text_color=CBD5E1&border_color=1E293B&border_radius=12" alt="Top Languages" />
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=OpencodeSilver&theme=tokyonight" width="100%" alt="OpencodeSilver Profile Summary" />
+</div>
+
+<br />
+
+<div align="center">
+  <img height="180" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=OpencodeSilver&theme=tokyonight" alt="OpencodeSilver Stats" />
+  <img height="180" src="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=OpencodeSilver&theme=tokyonight" alt="Productive Time" />
 </div>
 
 <br />
